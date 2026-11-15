@@ -5,6 +5,22 @@ slot_times = {1: "09:00 AM", 2: "10:00 AM", 3: "11:00 AM", 4: "12:00 PM"}
 rooms = ["AI_Lab", "Seminar_Room", "Exam_Hall"]
 
 
+# Constraints between groups, checked in pairs: (group_a, group_b, kind).
+#   "different"  : the two groups need different slots        (the != edges of the CSP diagram)
+#   "examiner"   : examiner clash, different slots            (G1 - G3)
+#   "supervisor" : supervisor clash, different slots          (G2 - G5)
+#   "precedence" : group_a needs an EARLIER slot than group_b (G4 before G3)
+# Extra rule for every pair of groups: never the same slot AND the same room.
+# Roman Urdu: Yeh data hai, function nahi. is_consistent aur check_schedule isi list ko use karte hain.
+constraints = [
+    ("G1", "G2", "different"), ("G1", "G4", "different"), ("G2", "G4", "different"),
+    ("G3", "G5", "different"), ("G3", "G6", "different"), ("G5", "G6", "different"),
+    ("G1", "G3", "examiner"),
+    ("G2", "G5", "supervisor"),
+    ("G4", "G3", "precedence"),
+]
+
+
 def schedule_request(request):
     """OWNER Member 2. TODO: give the group a conflict free slot and room using backtracking. Rooms must be campus places."""
     result = validate_text_fields(request, ["group"])
