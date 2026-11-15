@@ -103,6 +103,25 @@ def apply_bindings(atom, bindings):
     return tuple(bindings.get(part, part) for part in atom)
 
 
+def is_valid_rule(rule):
+    """
+    Check that a rule is (name, list of premise tuples, conclusion tuple) and that every variable
+    of the conclusion also appears in the premises.
+    Roman Urdu: Galat rule ko forward chaining se pehle pakad leta hai, taake program crash na ho.
+    """
+    if not isinstance(rule, (tuple, list)) or len(rule) != 3:
+        return False
+    name, premises, conclusion = rule
+    if not isinstance(name, str) or not isinstance(premises, list) or not premises:
+        return False
+    atoms = premises + [conclusion]
+    for atom in atoms:
+        if not isinstance(atom, tuple) or not atom or not all(isinstance(part, str) for part in atom):
+            return False
+    premise_variables = {part for atom in premises for part in atom if part.startswith("?")}
+    return all(part in premise_variables for part in conclusion if part.startswith("?"))
+
+
 def forward_chaining(facts, rules):
     """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):

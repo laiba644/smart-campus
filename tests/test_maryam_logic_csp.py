@@ -122,5 +122,22 @@ class ApplyBindingsTests(unittest.TestCase):
         self.assertEqual(kb.apply_bindings(("Student", "?s"), {}), ("Student", "?s"))
 
 
+class IsValidRuleTests(unittest.TestCase):
+    def test_all_project_rules_are_valid(self):
+        """The rules returned by get_rules pass the check."""
+        for rule in kb.get_rules():
+            self.assertTrue(kb.is_valid_rule(rule), rule[0])
+
+    def test_bad_rules_are_rejected(self):
+        """Wrong shapes and unsafe conclusions are rejected."""
+        bad_rules = [
+            None, "R1", ("R1", [], ("A", "x")), ("R1", [("A", "?x")]), (1, [("A", "?x")], ("B", "?x")),
+            ("R1", [("A", "?x")], ("B", "?y")),          # ?y is not in the premises
+            ("R1", [("A", 5)], ("B", "x")), ("R1", ["A"], ("B", "x")),
+        ]
+        for rule in bad_rules:
+            self.assertFalse(kb.is_valid_rule(rule), rule)
+
+
 if __name__ == "__main__":
     unittest.main()
