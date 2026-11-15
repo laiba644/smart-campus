@@ -123,10 +123,33 @@ def is_valid_rule(rule):
 
 
 def forward_chaining(facts, rules):
-    """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
+    """
+    Apply the rules again and again until no new fact appears.
+    Returns (all_facts, how_made). how_made[fact] = (rule_name, premise_facts) for every NEW fact,
+    so the answer can be explained. Bad input returns {"status": "error", "message": ...}.
+    Roman Urdu: Jab tak naya fact milta rahe rules lagata rehta hai. Starting facts ko badalta nahi.
+    """
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):
         return {"status": "error", "message": "Invalid facts or rules."}
     try:
-        return set(facts), {}
+        all_facts = set(facts)
     except TypeError:
         return {"status": "error", "message": "Facts must be hashable tuples."}
+    for fact in all_facts:
+        if not isinstance(fact, tuple) or not fact or not all(
+                isinstance(part, str) and not part.startswith("?") for part in fact):
+            return {"status": "error", "message": "Every fact must be a non-empty tuple of text."}
+    if not all(is_valid_rule(rule) for rule in rules):
+        return {"status": "error", "message": "Every rule must be (name, premises, conclusion)."}
+    how_made = {}
+    found_new = True
+    while found_new:
+        found_new = False
+        for name, premises, conclusion in rules:
+            for bindings in find_bindings(premises, all_facts, {}):
+                new_fact = apply_bindings(conclusion, bindings)
+                if new_fact not in all_facts:
+                    all_facts.add(new_fact)
+                    how_made[new_fact] = (name, [apply_bindings(premise, bindings) for premise in premises])
+                    found_new = True
+    return all_facts, how_made
