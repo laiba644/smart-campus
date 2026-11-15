@@ -153,3 +153,21 @@ def forward_chaining(facts, rules):
                     how_made[new_fact] = (name, [apply_bindings(premise, bindings) for premise in premises])
                     found_new = True
     return all_facts, how_made
+
+
+def explain_fact(fact, how_made, depth=0):
+    """
+    Explain a fact as a list of text lines (a small proof tree).
+    Roman Urdu: Har line ek qadam batati hai: kaun si rule ne fact banaya, ya woh starting fact hai.
+    Andar ki lines (indent ke saath) us rule ke premises ki wajah batati hain.
+    """
+    if not isinstance(how_made, dict) or not isinstance(fact, tuple) or depth > 20:
+        return ["No explanation available."]
+    padding = "  " * depth
+    if fact not in how_made:
+        return [padding + fact_to_text(fact) + " is a starting fact"]
+    rule_name, premises = how_made[fact]
+    lines = [padding + fact_to_text(fact) + " because " + rule_name + " fired"]
+    for premise in premises:
+        lines.extend(explain_fact(premise, how_made, depth + 1))
+    return lines

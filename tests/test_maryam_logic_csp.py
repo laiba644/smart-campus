@@ -196,5 +196,33 @@ class ForwardChainingTests(unittest.TestCase):
         self.assertEqual(kb.forward_chaining(set(), kb.get_rules()), (set(), {}))
 
 
+class ExplainFactTests(unittest.TestCase):
+    def setUp(self):
+        """Run forward chaining once for all explanation tests."""
+        self.all_facts, self.how_made = kb.forward_chaining(kb.get_starting_facts(), kb.get_rules())
+
+    def test_two_step_proof(self):
+        """UsesLab(Dr_Khan, Lab1) is explained by R4, then R1, then the starting fact."""
+        lines = kb.explain_fact(("UsesLab", "Dr_Khan", "Lab1"), self.how_made)
+        self.assertEqual(len(lines), 3)
+        self.assertIn("R4", lines[0])
+        self.assertIn("R1", lines[1])
+        self.assertTrue(lines[1].startswith("  "))
+        self.assertIn("starting fact", lines[2])
+
+    def test_starting_fact(self):
+        """A starting fact is explained as given."""
+        lines = kb.explain_fact(("Student", "Ali"), self.how_made)
+        self.assertEqual(lines, ["Student(Ali) is a starting fact"])
+
+    def test_every_line_is_text_and_bad_input_is_safe(self):
+        """The service needs a list of text lines; bad input does not crash."""
+        for fact in self.how_made:
+            lines = kb.explain_fact(fact, self.how_made)
+            self.assertTrue(lines and all(isinstance(line, str) for line in lines))
+        self.assertEqual(kb.explain_fact(None, self.how_made), ["No explanation available."])
+        self.assertEqual(kb.explain_fact(("A",), None), ["No explanation available."])
+
+
 if __name__ == "__main__":
     unittest.main()
