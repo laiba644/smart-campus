@@ -1,0 +1,152 @@
+:root {
+  --bg: #05060a;
+  --panel: #0b0e16;
+  --line: #1b2236;
+  --text: #e6f1ff;
+  --dim: #5b6478;
+  --cyan: #00f5ff;
+  --magenta: #ff2bd6;
+  --green: #39ff14;
+  --red: #ff3366;
+  --amber: #ffb000;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.top h1 {
+  margin: 0;
+  letter-spacing: 6px;
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan);
+}
+
+.top p { margin: 4px 0 0; color: var(--dim); }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--dim);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.chip.lit {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  padding: 20px 28px;
+}
+
+.panel, .card, .map-box, .banner {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.panel h2 { margin-top: 0; color: var(--magenta); text-shadow: 0 0 8px var(--magenta); }
+
+.field { margin-bottom: 14px; }
+.field.off { opacity: 0.3; }
+
+label { display: block; margin-bottom: 6px; color: var(--dim); font-size: 13px; }
+label .value { color: var(--cyan); float: right; }
+
+input[type="text"], select {
+  width: 100%;
+  padding: 9px 10px;
+  background: #07090f;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+input[type="text"]:focus, select:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+input[type="range"] { width: 100%; accent-color: var(--cyan); }
+
+.run {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  background: transparent;
+  color: var(--green);
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  font-size: 15px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 12px var(--green);
+}
+
+.run:hover { background: var(--green); color: #000; }
+
+.results { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.banner h2 { margin: 0 0 6px; letter-spacing: 3px; }
+.banner p { margin: 0; line-height: 1.5; }
+.banner.idle { border-color: var(--line); }
+.banner.idle h2 { color: var(--dim); }
+.banner.approved { border-color: var(--green); box-shadow: 0 0 14px var(--green); }
+.banner.approved h2 { color: var(--green); text-shadow: 0 0 10px var(--green); }
+.banner.rejected { border-color: var(--red); box-shadow: 0 0 14px var(--red); }
+.banner.rejected h2 { color: var(--red); text-shadow: 0 0 10px var(--red); }
+.banner.failed, .banner.invalid { border-color: var(--amber); box-shadow: 0 0 14px var(--amber); }
+.banner.failed h2, .banner.invalid h2 { color: var(--amber); text-shadow: 0 0 10px var(--amber); }
+
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+.card h3, .map-box h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+.card .headline { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+.card .body { color: var(--text); font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.card.unused { opacity: 0.35; }
+.card.unused .headline { color: var(--dim); font-size: 16px; }
+
+.card.good { border-color: var(--green); }
+.card.good .headline { color: var(--green); }
+.card.bad { border-color: var(--red); }
+.card.bad .headline { color: var(--red); }
+.card.info { border-color: var(--cyan); }
+.card.info .headline { color: var(--cyan); }
+.card.warn { border-color: var(--amber); }
+.card.warn .headline { color: var(--amber); }
+.card.hot { border-color: var(--magenta); }
+.card.hot .headline { color: var(--magenta); }
+
+#map { width: 100%; height: auto; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+}
