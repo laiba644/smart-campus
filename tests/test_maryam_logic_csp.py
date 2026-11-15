@@ -88,5 +88,28 @@ class MatchAtomTests(unittest.TestCase):
         self.assertEqual(bindings, {})
 
 
+class FindBindingsTests(unittest.TestCase):
+    def test_two_premises_must_both_hold(self):
+        """Student(s) and Completed(s, PF) is true only for students who completed PF."""
+        premises = [("Student", "?s"), ("Completed", "?s", "Programming_Fundamentals")]
+        found = kb.find_bindings(premises, kb.get_starting_facts(), {})
+        people = sorted(bindings["?s"] for bindings in found)
+        self.assertEqual(people, ["Ali", "Hamza"])
+
+    def test_no_match_gives_empty_list(self):
+        """If nothing matches the answer is an empty list."""
+        self.assertEqual(kb.find_bindings([("Teaches", "Sara", "?c")], kb.get_starting_facts(), {}), [])
+
+    def test_empty_premises_return_the_bindings(self):
+        """No premises means the rule is already satisfied."""
+        self.assertEqual(kb.find_bindings([], set(), {"?x": "Ali"}), [{"?x": "Ali"}])
+
+    def test_order_is_always_the_same(self):
+        """Results are in sorted order so explanations never change between runs."""
+        facts = kb.get_starting_facts()
+        first = kb.find_bindings([("Student", "?s")], facts, {})
+        self.assertEqual([b["?s"] for b in first], sorted(b["?s"] for b in first))
+
+
 if __name__ == "__main__":
     unittest.main()

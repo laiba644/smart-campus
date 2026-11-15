@@ -79,6 +79,22 @@ def match_atom(pattern, fact, bindings):
     return new_bindings
 
 
+def find_bindings(premises, facts, bindings):
+    """
+    Return every bindings dictionary that makes ALL premises true for the given facts.
+    Roman Urdu: Rule ki saari shartein ek saath poori karne wale variable-values dhoondta hai
+    (backtracking se). Facts sorted order mein dekhe jate hain, is liye natija hamesha ek jaisa aata hai.
+    """
+    if not premises:
+        return [bindings]
+    found = []
+    for fact in sorted(facts):
+        new_bindings = match_atom(premises[0], fact, bindings)
+        if new_bindings is not None:
+            found.extend(find_bindings(premises[1:], facts, new_bindings))
+    return found
+
+
 def forward_chaining(facts, rules):
     """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):
