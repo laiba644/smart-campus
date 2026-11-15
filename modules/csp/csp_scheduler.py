@@ -22,13 +22,21 @@ constraints = [
 
 
 def schedule_request(request):
-    """OWNER Member 2. TODO: give the group a conflict free slot and room using backtracking. Rooms must be campus places."""
+    """
+    Give the requested group its conflict-free slot and room from the one shared timetable.
+    Returns {"status": "ok", "group", "time", "room"} or {"status": "error", "message": ...}.
+    Roman Urdu: Group ka naam leta hai, saaf timetable se us ka time aur room batata hai. Room campus ki jagah hai.
+    """
     result = validate_text_fields(request, ["group"])
     if result["status"] == "error":
         return result
     if request["group"] not in groups:
         return {"status": "error", "message": "Unknown group."}
-    return {"status": "ok", "group": request["group"], "time": slot_times[1], "room": rooms[0]}
+    schedule = get_schedule()
+    if schedule is None:
+        return {"status": "error", "message": "No conflict-free schedule exists."}
+    slot, room = schedule[request["group"]]
+    return {"status": "ok", "group": request["group"], "time": slot_times[slot], "room": room}
 
 
 def get_domain():
