@@ -129,3 +129,26 @@ def revise(domains, group_x, group_y):
     removed = len(kept) < len(domains[group_x])
     domains[group_x] = kept
     return removed
+
+
+def ac3(domains):
+    """
+    AC-3: make every pair of constrained groups arc consistent before searching.
+    Returns new domains, or None if some domain becomes empty (no solution). The input is not changed.
+    Roman Urdu: Search shuru karne se pehle hi domains se nakara values nikal deta hai.
+    """
+    new_domains = {name: list(values) for name, values in domains.items()}
+    neighbors = {group: [] for group in groups}
+    for group_a, group_b, _ in constraints:
+        neighbors[group_a].append(group_b)
+        neighbors[group_b].append(group_a)
+    queue = [(group_x, group_y) for group_x in groups for group_y in neighbors[group_x]]
+    while queue:
+        group_x, group_y = queue.pop(0)
+        if revise(new_domains, group_x, group_y):
+            if not new_domains[group_x]:
+                return None
+            for neighbor in neighbors[group_x]:
+                if neighbor != group_y and (neighbor, group_x) not in queue:
+                    queue.append((neighbor, group_x))
+    return new_domains
