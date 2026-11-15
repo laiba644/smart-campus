@@ -504,5 +504,43 @@ class GetScheduleTests(unittest.TestCase):
         self.assertEqual(len(csp.get_schedule()), 6)
 
 
+class ScheduleRequestTests(unittest.TestCase):
+    def test_contract_keys_and_values(self):
+        """Every group gets status ok, its own name, a real time and a campus room."""
+        for group in csp.groups:
+            result = csp.schedule_request({"group": group})
+            self.assertEqual(set(result), {"status", "group", "time", "room"})
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["group"], group)
+            self.assertIn(result["time"], csp.slot_times.values())
+            self.assertIn(result["room"], locations)
+
+    def test_all_answers_together_are_conflict_free(self):
+        """Put the six answers together: no rule is broken."""
+        slot_of_time = {text: slot for slot, text in csp.slot_times.items()}
+        schedule = {}
+        for group in csp.groups:
+            result = csp.schedule_request({"group": group})
+            schedule[group] = (slot_of_time[result["time"]], result["room"])
+        self.assertEqual(csp.check_schedule(schedule), [])
+
+    def test_same_group_gets_the_same_answer(self):
+        """Asking twice gives the same slot."""
+        self.assertEqual(csp.schedule_request({"group": "G3"}), csp.schedule_request({"group": "G3"}))
+
+    def test_bad_requests_give_error_dictionaries(self):
+        """Empty, wrong-type and unknown groups never crash."""
+        for bad in (None, {}, [], "G1", {"group": ""}, {"group": "   "}, {"group": "G9"},
+                    {"group": 3}, {"group": None}, {"group": "g1"}):
+            self.assertEqual(csp.schedule_request(bad)["status"], "error", bad)
+
+    def test_precedence_in_the_answers(self):
+        """G4 is always scheduled earlier than G3."""
+        slot_of_time = {text: slot for slot, text in csp.slot_times.items()}
+        g4 = slot_of_time[csp.schedule_request({"group": "G4"})["time"]]
+        g3 = slot_of_time[csp.schedule_request({"group": "G3"})["time"]]
+        self.assertLess(g4, g3)
+
+
 if __name__ == "__main__":
     unittest.main()
