@@ -224,5 +224,22 @@ class ExplainFactTests(unittest.TestCase):
         self.assertEqual(kb.explain_fact(("A",), None), ["No explanation available."])
 
 
+class ConstraintDataTests(unittest.TestCase):
+    def test_constraints_use_known_groups_and_kinds(self):
+        """Every constraint names two different known groups and a known kind."""
+        for group_a, group_b, kind in csp.constraints:
+            self.assertIn(group_a, csp.groups)
+            self.assertIn(group_b, csp.groups)
+            self.assertNotEqual(group_a, group_b)
+            self.assertIn(kind, ("different", "examiner", "supervisor", "precedence"))
+
+    def test_diagram_has_nine_constraints_and_one_precedence(self):
+        """Six != edges, one examiner clash, one supervisor clash and G4 before G3."""
+        kinds = [kind for _, _, kind in csp.constraints]
+        self.assertEqual(len(kinds), 9)
+        self.assertEqual(kinds.count("different"), 6)
+        self.assertEqual([c for c in csp.constraints if c[2] == "precedence"], [("G4", "G3", "precedence")])
+
+
 if __name__ == "__main__":
     unittest.main()
