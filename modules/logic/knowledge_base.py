@@ -29,8 +29,25 @@ def get_starting_facts():
 
 
 def get_rules():
-    """OWNER Member 2. TODO: return the rules as (name, premises, conclusion) using the FOL diagram."""
-    return []
+    """
+    Return the rules as a list of (name, premises, conclusion).
+    Roman Urdu: R1 se R4 PDF ke FOL diagram ki rules hain. R5 diagram mein nahi hai: sirf is liye
+    ke form mein Databases course bhi hai. "?x", "?s", "?c" variables hain.
+    """
+    return [
+        # R1: Teaches(x, c) => Instructor(x, c)
+        ("R1", [("Teaches", "?x", "?c")], ("Instructor", "?x", "?c")),
+        # R2: Enrolled(s, c) => UsesLab(s, Lab1)
+        ("R2", [("Enrolled", "?s", "?c")], ("UsesLab", "?s", "Lab1")),
+        # R3: Student(s) and Completed(s, Programming_Fundamentals) => Eligible(s, AI)
+        ("R3", [("Student", "?s"), ("Completed", "?s", "Programming_Fundamentals")],
+         ("Eligible", "?s", "AI")),
+        # R4: Instructor(x, c) => UsesLab(x, Lab1)
+        ("R4", [("Instructor", "?x", "?c")], ("UsesLab", "?x", "Lab1")),
+        # R5 (extra, not in the diagram): same prerequisite for the Databases course
+        ("R5", [("Student", "?s"), ("Completed", "?s", "Programming_Fundamentals")],
+         ("Eligible", "?s", "Databases")),
+    ]
 
 
 def forward_chaining(facts, rules):

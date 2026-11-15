@@ -34,5 +34,24 @@ class StartingFactsTests(unittest.TestCase):
         self.assertTrue(kb.get_starting_facts())
 
 
+class RulesTests(unittest.TestCase):
+    def test_rule_shape(self):
+        """Every rule is (name, list of premise tuples, conclusion tuple)."""
+        rules = kb.get_rules()
+        self.assertIsInstance(rules, list)
+        for name, premises, conclusion in rules:
+            self.assertIsInstance(name, str)
+            self.assertIsInstance(premises, list)
+            self.assertTrue(all(isinstance(premise, tuple) for premise in premises))
+            self.assertIsInstance(conclusion, tuple)
+
+    def test_diagram_rules_are_present_and_names_unique(self):
+        """R1 to R4 from the PDF diagram exist and no name is repeated."""
+        names = [rule[0] for rule in kb.get_rules()]
+        self.assertEqual(len(names), len(set(names)))
+        for name in ("R1", "R2", "R3", "R4"):
+            self.assertIn(name, names)
+
+
 if __name__ == "__main__":
     unittest.main()
