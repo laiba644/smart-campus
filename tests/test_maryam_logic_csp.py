@@ -263,5 +263,45 @@ class GetDomainTests(unittest.TestCase):
         self.assertEqual(len(csp.get_domain()), 12)
 
 
+class IsConsistentTests(unittest.TestCase):
+    def test_empty_assignment_accepts_any_value(self):
+        """With nothing assigned there is no conflict."""
+        for value in csp.get_domain():
+            self.assertTrue(csp.is_consistent("G1", value, {}))
+
+    def test_different_slot_constraint(self):
+        """G1 and G2 must have different slots."""
+        assignment = {"G1": (1, "AI_Lab")}
+        self.assertFalse(csp.is_consistent("G2", (1, "Exam_Hall"), assignment))
+        self.assertTrue(csp.is_consistent("G2", (2, "AI_Lab"), assignment))
+
+    def test_examiner_and_supervisor_clash(self):
+        """G1-G3 (examiner) and G2-G5 (supervisor) need different slots."""
+        self.assertFalse(csp.is_consistent("G3", (2, "Exam_Hall"), {"G1": (2, "AI_Lab")}))
+        self.assertFalse(csp.is_consistent("G5", (3, "Exam_Hall"), {"G2": (3, "AI_Lab")}))
+        self.assertTrue(csp.is_consistent("G5", (4, "AI_Lab"), {"G2": (3, "AI_Lab")}))
+
+    def test_precedence_both_directions(self):
+        """G4 must be earlier than G3, whichever of the two is placed first."""
+        self.assertFalse(csp.is_consistent("G4", (3, "AI_Lab"), {"G3": (2, "Exam_Hall")}))
+        self.assertTrue(csp.is_consistent("G4", (1, "AI_Lab"), {"G3": (2, "Exam_Hall")}))
+        self.assertFalse(csp.is_consistent("G3", (2, "Exam_Hall"), {"G4": (3, "AI_Lab")}))
+        self.assertTrue(csp.is_consistent("G3", (4, "Exam_Hall"), {"G4": (3, "AI_Lab")}))
+        self.assertFalse(csp.is_consistent("G3", (3, "Exam_Hall"), {"G4": (3, "AI_Lab")}))
+
+    def test_same_slot_and_room_is_never_allowed(self):
+        """Even groups without a constraint cannot share the same slot and room."""
+        assignment = {"G1": (1, "AI_Lab")}
+        self.assertFalse(csp.is_consistent("G5", (1, "AI_Lab"), assignment))
+        self.assertTrue(csp.is_consistent("G5", (1, "Seminar_Room"), assignment))
+
+    def test_bad_input_returns_false(self):
+        """Wrong input never crashes."""
+        self.assertFalse(csp.is_consistent("G9", (1, "AI_Lab"), {}))
+        self.assertFalse(csp.is_consistent("G1", (9, "AI_Lab"), {}))
+        self.assertFalse(csp.is_consistent("G1", None, {}))
+        self.assertFalse(csp.is_consistent("G1", (1, "AI_Lab"), None))
+
+
 if __name__ == "__main__":
     unittest.main()
