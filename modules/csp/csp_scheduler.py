@@ -116,3 +116,16 @@ def forward_check(group, value, domains, assignment):
         if not new_domains[other]:
             return None
     return new_domains
+
+
+def revise(domains, group_x, group_y):
+    """
+    AC-3 step: remove from group_x every value that has no matching value in group_y.
+    Changes `domains` in place and returns True if something was removed.
+    Roman Urdu: Agar x ki koi value aisi ho jis ke saath y ki koi bhi value theek na baithe, to woh value hata do.
+    """
+    kept = [value_x for value_x in domains[group_x]
+            if any(is_consistent(group_x, value_x, {group_y: value_y}) for value_y in domains[group_y])]
+    removed = len(kept) < len(domains[group_x])
+    domains[group_x] = kept
+    return removed
