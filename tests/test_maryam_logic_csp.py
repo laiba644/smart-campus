@@ -111,5 +111,16 @@ class FindBindingsTests(unittest.TestCase):
         self.assertEqual([b["?s"] for b in first], sorted(b["?s"] for b in first))
 
 
+class ApplyBindingsTests(unittest.TestCase):
+    def test_variables_are_replaced(self):
+        """Variables become values; constants stay the same."""
+        atom = ("Eligible", "?s", "AI")
+        self.assertEqual(kb.apply_bindings(atom, {"?s": "Ali"}), ("Eligible", "Ali", "AI"))
+
+    def test_unbound_variable_stays(self):
+        """A variable without a value is left as it is."""
+        self.assertEqual(kb.apply_bindings(("Student", "?s"), {}), ("Student", "?s"))
+
+
 if __name__ == "__main__":
     unittest.main()

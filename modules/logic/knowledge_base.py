@@ -95,6 +95,14 @@ def find_bindings(premises, facts, bindings):
     return found
 
 
+def apply_bindings(atom, bindings):
+    """
+    Replace the variables of an atom with their values from bindings.
+    Roman Urdu: ("Eligible", "?s", "AI") aur {"?s": "Ali"} se ("Eligible", "Ali", "AI") banata hai.
+    """
+    return tuple(bindings.get(part, part) for part in atom)
+
+
 def forward_chaining(facts, rules):
     """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):
