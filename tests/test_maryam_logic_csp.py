@@ -365,5 +365,19 @@ class ForwardCheckTests(unittest.TestCase):
         self.assertEqual(len(new["G6"]), 12)
 
 
+class ReviseTests(unittest.TestCase):
+    def test_removes_values_without_support(self):
+        """G2 cannot use slot 1 if G1 can only use slot 1."""
+        domains = {"G1": [(1, "AI_Lab")], "G2": [(1, "Exam_Hall"), (2, "AI_Lab")]}
+        self.assertTrue(csp.revise(domains, "G2", "G1"))
+        self.assertEqual(domains["G2"], [(2, "AI_Lab")])
+
+    def test_returns_false_when_nothing_is_removed(self):
+        """Full domains keep every value."""
+        domains = {"G1": csp.get_domain(), "G2": csp.get_domain()}
+        self.assertFalse(csp.revise(domains, "G2", "G1"))
+        self.assertEqual(len(domains["G2"]), 12)
+
+
 if __name__ == "__main__":
     unittest.main()
