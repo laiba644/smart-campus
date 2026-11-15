@@ -198,3 +198,20 @@ def backtrack(assignment, domains=None):
                 del assignment[group]
         search_stats["backtracks"] += 1
     return None
+
+
+def solve_schedule():
+    """
+    Solve the whole timetable once: AC-3 first, then backtracking, then a final check.
+    Returns {group: (slot, room)} or None if no conflict-free schedule exists.
+    Roman Urdu: Pura timetable ek hi dafa banata hai, aur aakhir mein check_schedule se dobara parakhta hai.
+    """
+    search_stats["nodes"] = 0
+    search_stats["backtracks"] = 0
+    domains = ac3({group: get_domain() for group in groups})
+    if domains is None:
+        return None
+    schedule = backtrack({}, domains)
+    if schedule is None or check_schedule(schedule):
+        return None
+    return schedule
