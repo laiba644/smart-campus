@@ -432,5 +432,39 @@ class PickGroupTests(unittest.TestCase):
         self.assertIsNone(csp.pick_group(assigned, self.domains))
 
 
+class BacktrackTests(unittest.TestCase):
+    def test_finds_a_complete_correct_schedule(self):
+        """The result has all six groups and breaks no rule."""
+        result = csp.backtrack({})
+        self.assertEqual(set(result), set(csp.groups))
+        self.assertEqual(csp.check_schedule(result), [])
+
+    def test_respects_given_domains(self):
+        """Values outside the given domains are never used."""
+        domains = {group: csp.get_domain() for group in csp.groups}
+        domains["G1"] = [(4, "Seminar_Room")]
+        self.assertEqual(csp.backtrack({}, domains)["G1"], (4, "Seminar_Room"))
+
+    def test_returns_none_when_no_solution_exists(self):
+        """G1 and G2 cannot both be in slot 1."""
+        domains = {group: csp.get_domain() for group in csp.groups}
+        domains["G1"], domains["G2"] = [(1, "AI_Lab")], [(1, "Exam_Hall")]
+        self.assertIsNone(csp.backtrack({}, domains))
+
+    def test_counts_search_effort_and_handles_bad_input(self):
+        """search_stats counts nodes; a non-dictionary assignment returns None."""
+        csp.search_stats["nodes"] = 0
+        csp.backtrack({})
+        self.assertGreater(csp.search_stats["nodes"], 0)
+        self.assertIsNone(csp.backtrack(None))
+
+    def test_partial_assignment_is_completed_without_changing_it(self):
+        """A starting assignment is kept in the result."""
+        start = {"G4": (1, "AI_Lab")}
+        result = csp.backtrack(dict(start))
+        self.assertEqual(result["G4"], (1, "AI_Lab"))
+        self.assertEqual(csp.check_schedule(result), [])
+
+
 if __name__ == "__main__":
     unittest.main()

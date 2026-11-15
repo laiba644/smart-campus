@@ -168,3 +168,33 @@ def pick_group(assignment, domains):
         return sum(1 for group_a, group_b, _ in constraints if group in (group_a, group_b))
 
     return min(unassigned, key=lambda group: (len(domains[group]), -constraint_count(group), groups.index(group)))
+
+
+search_stats = {"nodes": 0, "backtracks": 0}   # filled by backtrack; useful for the report
+
+
+def backtrack(assignment, domains=None):
+    """
+    Recursive backtracking search with MRV (pick_group) and forward checking (forward_check).
+    Returns a complete {group: (slot, room)} dictionary, or None if there is no solution.
+    Roman Urdu: Ek group ko value do, check karo, phir agla group. Agar phans jao to wapas aa kar doosri value try karo.
+    """
+    if not isinstance(assignment, dict):
+        return None
+    if domains is None:
+        domains = {group: get_domain() for group in groups}
+    if len(assignment) == len(groups):
+        return dict(assignment)
+    group = pick_group(assignment, domains)
+    for value in domains[group]:
+        search_stats["nodes"] += 1
+        if is_consistent(group, value, assignment):
+            new_domains = forward_check(group, value, domains, assignment)
+            if new_domains is not None:
+                assignment[group] = value
+                result = backtrack(assignment, new_domains)
+                if result is not None:
+                    return result
+                del assignment[group]
+        search_stats["backtracks"] += 1
+    return None
