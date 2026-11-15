@@ -37,3 +37,34 @@ def get_domain():
     Roman Urdu: Har group ko inhi 12 jodiyon mein se ek milti hai. Har call par nayi list banti hai.
     """
     return [(slot, room) for slot in sorted(slot_times) for room in rooms]
+
+
+def is_consistent(group, value, assignment):
+    """
+    Check if giving `value` = (slot, room) to `group` breaks a rule with the groups already in `assignment`.
+    Returns True or False. Wrong input returns False.
+    Roman Urdu: Do shartein dekhta hai: (1) constraints list (different/examiner/supervisor/precedence),
+    (2) koi do groups ka slot AUR room dono ek jaisa na ho.
+    """
+    if group not in groups or not isinstance(assignment, dict) or value not in get_domain():
+        return False
+    slot = value[0]
+    for other, other_value in assignment.items():
+        if other == group:
+            continue
+        if other_value == value:
+            return False
+        other_slot = other_value[0]
+        for group_a, group_b, kind in constraints:
+            if (group_a, group_b) == (group, other):
+                first_slot, second_slot = slot, other_slot
+            elif (group_a, group_b) == (other, group):
+                first_slot, second_slot = other_slot, slot
+            else:
+                continue
+            if kind == "precedence":
+                if not first_slot < second_slot:
+                    return False
+            elif first_slot == second_slot:
+                return False
+    return True
