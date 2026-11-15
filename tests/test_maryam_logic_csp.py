@@ -335,5 +335,35 @@ class CheckScheduleTests(unittest.TestCase):
         self.assertTrue(csp.check_schedule(None))
 
 
+class ForwardCheckTests(unittest.TestCase):
+    def setUp(self):
+        """Every group starts with the full domain."""
+        self.domains = {group: csp.get_domain() for group in csp.groups}
+
+    def test_conflicting_values_are_removed(self):
+        """After G1 = slot 1 in AI_Lab, G2 and G3 lose every slot-1 value, G5 only loses (1, AI_Lab)."""
+        new = csp.forward_check("G1", (1, "AI_Lab"), self.domains, {})
+        self.assertEqual(new["G1"], [(1, "AI_Lab")])
+        self.assertTrue(all(slot != 1 for slot, _ in new["G2"]))
+        self.assertTrue(all(slot != 1 for slot, _ in new["G3"]))
+        self.assertNotIn((1, "AI_Lab"), new["G5"])
+        self.assertIn((1, "Seminar_Room"), new["G5"])
+
+    def test_input_domains_are_not_changed(self):
+        """The original dictionary and lists stay as they were."""
+        csp.forward_check("G1", (1, "AI_Lab"), self.domains, {})
+        self.assertTrue(all(len(values) == 12 for values in self.domains.values()))
+
+    def test_returns_none_when_a_domain_becomes_empty(self):
+        """If G2 can only take slot 1, giving G1 slot 1 is a dead end."""
+        self.domains["G2"] = [(1, "Exam_Hall")]
+        self.assertIsNone(csp.forward_check("G1", (1, "AI_Lab"), self.domains, {}))
+
+    def test_assigned_groups_are_not_touched(self):
+        """Groups that already have a value keep their domain."""
+        new = csp.forward_check("G1", (1, "AI_Lab"), self.domains, {"G6": (4, "AI_Lab")})
+        self.assertEqual(len(new["G6"]), 12)
+
+
 if __name__ == "__main__":
     unittest.main()
