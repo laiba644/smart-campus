@@ -65,5 +65,28 @@ class FactToTextTests(unittest.TestCase):
         self.assertEqual(kb.fact_to_text(None), "None")
 
 
+class MatchAtomTests(unittest.TestCase):
+    def test_variables_get_values(self):
+        """Variables are bound to the matching fact parts."""
+        result = kb.match_atom(("Enrolled", "?s", "?c"), ("Enrolled", "Ali", "AI"), {})
+        self.assertEqual(result, {"?s": "Ali", "?c": "AI"})
+
+    def test_wrong_predicate_or_length_does_not_match(self):
+        """A different predicate or a different length gives None."""
+        self.assertIsNone(kb.match_atom(("Enrolled", "?s", "?c"), ("Teaches", "Ali", "AI"), {}))
+        self.assertIsNone(kb.match_atom(("Student", "?s"), ("Student", "Ali", "AI"), {}))
+
+    def test_bound_variable_cannot_change(self):
+        """A variable that is already bound must keep its value."""
+        self.assertIsNone(kb.match_atom(("Student", "?s"), ("Student", "Sara"), {"?s": "Ali"}))
+        self.assertEqual(kb.match_atom(("Student", "?s"), ("Student", "Ali"), {"?s": "Ali"}), {"?s": "Ali"})
+
+    def test_input_bindings_are_not_changed(self):
+        """The bindings passed in stay untouched."""
+        bindings = {}
+        kb.match_atom(("Student", "?s"), ("Student", "Ali"), bindings)
+        self.assertEqual(bindings, {})
+
+
 if __name__ == "__main__":
     unittest.main()
