@@ -29,3 +29,11 @@ def schedule_request(request):
     if request["group"] not in groups:
         return {"status": "error", "message": "Unknown group."}
     return {"status": "ok", "group": request["group"], "time": slot_times[1], "room": rooms[0]}
+
+
+def get_domain():
+    """
+    Return every (slot, room) value a group can take: 4 slots x 3 rooms = 12 values.
+    Roman Urdu: Har group ko inhi 12 jodiyon mein se ek milti hai. Har call par nayi list banti hai.
+    """
+    return [(slot, room) for slot in sorted(slot_times) for room in rooms]

@@ -241,5 +241,27 @@ class ConstraintDataTests(unittest.TestCase):
         self.assertEqual([c for c in csp.constraints if c[2] == "precedence"], [("G4", "G3", "precedence")])
 
 
+class GetDomainTests(unittest.TestCase):
+    def test_twelve_unique_slot_room_pairs(self):
+        """4 slots x 3 rooms, all different."""
+        domain = csp.get_domain()
+        self.assertEqual(len(domain), 12)
+        self.assertEqual(len(set(domain)), 12)
+        for slot, room in domain:
+            self.assertIn(slot, csp.slot_times)
+            self.assertIn(room, csp.rooms)
+
+    def test_rooms_are_campus_places(self):
+        """Search uses the room as destination, so it must exist on the campus map."""
+        for _, room in csp.get_domain():
+            self.assertIn(room, locations)
+
+    def test_each_call_gives_a_new_list(self):
+        """Changing one result must not change the next."""
+        first = csp.get_domain()
+        first.clear()
+        self.assertEqual(len(csp.get_domain()), 12)
+
+
 if __name__ == "__main__":
     unittest.main()
