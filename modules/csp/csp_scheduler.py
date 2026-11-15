@@ -215,3 +215,18 @@ def solve_schedule():
     if schedule is None or check_schedule(schedule):
         return None
     return schedule
+
+
+_schedule_cache = {"schedule": None}
+
+
+def get_schedule():
+    """
+    Return the timetable for all groups. It is solved only once and kept, so every group is answered
+    from the same schedule. A copy is returned, so nobody can damage the saved one.
+    Roman Urdu: Pehli dafa solve karta hai, phir yaad rakhta hai. Is se har group ko ek hi schedule se slot milta hai.
+    """
+    if _schedule_cache["schedule"] is None:
+        _schedule_cache["schedule"] = solve_schedule()
+    saved = _schedule_cache["schedule"]
+    return dict(saved) if saved is not None else None

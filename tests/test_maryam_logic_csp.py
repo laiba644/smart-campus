@@ -485,5 +485,24 @@ class SolveScheduleTests(unittest.TestCase):
         self.assertLess(csp.search_stats["nodes"], 999)
 
 
+class GetScheduleTests(unittest.TestCase):
+    def test_same_as_a_fresh_solve(self):
+        """The saved schedule is the one solve_schedule gives."""
+        self.assertEqual(csp.get_schedule(), csp.solve_schedule())
+
+    def test_solves_only_once(self):
+        """After the first call the search is not run again."""
+        csp.get_schedule()
+        csp.search_stats["nodes"] = 0
+        csp.get_schedule()
+        self.assertEqual(csp.search_stats["nodes"], 0)
+
+    def test_returned_copy_cannot_damage_the_saved_schedule(self):
+        """Changing one result does not change the next."""
+        first = csp.get_schedule()
+        first.clear()
+        self.assertEqual(len(csp.get_schedule()), 6)
+
+
 if __name__ == "__main__":
     unittest.main()
