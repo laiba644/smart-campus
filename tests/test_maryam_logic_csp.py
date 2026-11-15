@@ -139,5 +139,62 @@ class IsValidRuleTests(unittest.TestCase):
             self.assertFalse(kb.is_valid_rule(rule), rule)
 
 
+class ForwardChainingTests(unittest.TestCase):
+    def setUp(self):
+        """Run the real rules on the real starting facts once."""
+        self.start = kb.get_starting_facts()
+        self.all_facts, self.how_made = kb.forward_chaining(self.start, kb.get_rules())
+
+    def test_students_get_eligible_and_lab_access(self):
+        """Ali is eligible for AI (R3) and uses the lab (R2). Sara gets neither."""
+        self.assertIn(("Eligible", "Ali", "AI"), self.all_facts)
+        self.assertIn(("UsesLab", "Ali", "Lab1"), self.all_facts)
+        self.assertNotIn(("Eligible", "Sara", "AI"), self.all_facts)
+        self.assertNotIn(("UsesLab", "Sara", "Lab1"), self.all_facts)
+
+    def test_chain_of_two_rules(self):
+        """Teaches -> Instructor (R1) -> UsesLab (R4) needs two steps."""
+        self.assertIn(("Instructor", "Dr_Khan", "AI"), self.all_facts)
+        self.assertIn(("UsesLab", "Dr_Khan", "Lab1"), self.all_facts)
+        self.assertEqual(self.how_made[("Instructor", "Dr_Khan", "AI")][0], "R1")
+        self.assertEqual(self.how_made[("UsesLab", "Dr_Khan", "Lab1")][0], "R4")
+
+    def test_mixed_cases(self):
+        """Hamza is eligible but cannot use the lab; Bilal uses the lab but is not eligible."""
+        self.assertIn(("Eligible", "Hamza", "AI"), self.all_facts)
+        self.assertNotIn(("UsesLab", "Hamza", "Lab1"), self.all_facts)
+        self.assertIn(("UsesLab", "Bilal", "Lab1"), self.all_facts)
+        self.assertNotIn(("Eligible", "Bilal", "Databases"), self.all_facts)
+
+    def test_how_made_only_lists_new_facts(self):
+        """Starting facts have no entry; every new fact has a rule and premises that are facts."""
+        for fact in self.start:
+            self.assertNotIn(fact, self.how_made)
+        for fact, (rule_name, premises) in self.how_made.items():
+            self.assertIn(fact, self.all_facts)
+            self.assertTrue(all(premise in self.all_facts for premise in premises))
+
+    def test_input_is_not_changed_and_result_is_stable(self):
+        """The starting set stays the same and a second run finds nothing new."""
+        self.assertEqual(self.start, kb.get_starting_facts())
+        again, new_steps = kb.forward_chaining(self.all_facts, kb.get_rules())
+        self.assertEqual(again, self.all_facts)
+        self.assertEqual(new_steps, {})
+
+    def test_bad_input_gives_error_dictionary(self):
+        """Wrong input never crashes."""
+        rules = kb.get_rules()
+        bad_calls = [(None, rules), ([("Student", "Ali")], None), ("text", rules),
+                     ([["Student", "Ali"]], rules), ([("Student", 5)], rules), ([()], rules),
+                     ([("Student", "?x")], rules), ([("Student", "Ali")], [("R1", [], ("A", "x"))])]
+        for facts, bad_rules in bad_calls:
+            result = kb.forward_chaining(facts, bad_rules)
+            self.assertEqual(result["status"], "error", (facts, bad_rules))
+
+    def test_empty_facts_are_fine(self):
+        """No facts means nothing can be derived."""
+        self.assertEqual(kb.forward_chaining(set(), kb.get_rules()), (set(), {}))
+
+
 if __name__ == "__main__":
     unittest.main()
