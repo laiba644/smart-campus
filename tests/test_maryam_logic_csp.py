@@ -466,5 +466,24 @@ class BacktrackTests(unittest.TestCase):
         self.assertEqual(csp.check_schedule(result), [])
 
 
+class SolveScheduleTests(unittest.TestCase):
+    def test_schedule_is_complete_and_correct(self):
+        """Six groups, every rule satisfied."""
+        schedule = csp.solve_schedule()
+        self.assertEqual(set(schedule), set(csp.groups))
+        self.assertEqual(csp.check_schedule(schedule), [])
+
+    def test_same_answer_every_time(self):
+        """The schedule does not change between runs."""
+        self.assertEqual(csp.solve_schedule(), csp.solve_schedule())
+
+    def test_search_stats_are_reset_and_filled(self):
+        """Each solve starts counting from zero and does some work."""
+        csp.search_stats["nodes"] = 999
+        csp.solve_schedule()
+        self.assertGreater(csp.search_stats["nodes"], 0)
+        self.assertLess(csp.search_stats["nodes"], 999)
+
+
 if __name__ == "__main__":
     unittest.main()
