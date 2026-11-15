@@ -99,3 +99,20 @@ def check_schedule(schedule):
             if schedule[group_a] == schedule[group_b]:
                 problems.append(group_a + " and " + group_b + " have the same slot and room.")
     return problems
+
+
+def forward_check(group, value, domains, assignment):
+    """
+    Give `value` to `group` and remove, from every group that has no value yet, the values that now conflict.
+    Returns the new domains, or None if some group has no value left. The input domains are not changed.
+    Roman Urdu: Forward checking: galti ko bohat jaldi pakad leta hai, taake backtracking bekaar raste par na jaye.
+    """
+    new_domains = {name: list(values) for name, values in domains.items()}
+    new_domains[group] = [value]
+    for other in groups:
+        if other == group or other in assignment:
+            continue
+        new_domains[other] = [v for v in new_domains[other] if is_consistent(other, v, {group: value})]
+        if not new_domains[other]:
+            return None
+    return new_domains
