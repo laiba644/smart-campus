@@ -53,5 +53,17 @@ class RulesTests(unittest.TestCase):
             self.assertIn(name, names)
 
 
+class FactToTextTests(unittest.TestCase):
+    def test_normal_facts(self):
+        """Facts are written as Predicate(arg, arg)."""
+        self.assertEqual(kb.fact_to_text(("Eligible", "Ali", "AI")), "Eligible(Ali, AI)")
+        self.assertEqual(kb.fact_to_text(("Student", "Ali")), "Student(Ali)")
+
+    def test_odd_input_does_not_crash(self):
+        """Wrong input is turned into text instead of raising an error."""
+        self.assertEqual(kb.fact_to_text(()), "()")
+        self.assertEqual(kb.fact_to_text(None), "None")
+
+
 if __name__ == "__main__":
     unittest.main()

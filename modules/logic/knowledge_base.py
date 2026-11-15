@@ -50,6 +50,16 @@ def get_rules():
     ]
 
 
+def fact_to_text(fact):
+    """
+    Turn a fact tuple into readable text, e.g. ("Eligible", "Ali", "AI") -> "Eligible(Ali, AI)".
+    Roman Urdu: Proof aur reason likhne ke liye fact ko insani zaban mein badalta hai.
+    """
+    if not isinstance(fact, tuple) or not fact:
+        return str(fact)
+    return fact[0] + "(" + ", ".join(str(part) for part in fact[1:]) + ")"
+
+
 def forward_chaining(facts, rules):
     """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):
