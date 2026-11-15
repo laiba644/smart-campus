@@ -379,5 +379,34 @@ class ReviseTests(unittest.TestCase):
         self.assertEqual(len(domains["G2"]), 12)
 
 
+class Ac3Tests(unittest.TestCase):
+    def test_full_domains_stay_usable(self):
+        """On the real problem AC-3 keeps every group solvable."""
+        result = csp.ac3({group: csp.get_domain() for group in csp.groups})
+        self.assertEqual(set(result), set(csp.groups))
+        self.assertTrue(all(result[group] for group in csp.groups))
+
+    def test_prunes_values_that_have_no_support(self):
+        """G1 fixed to slot 1 removes slot 1 from G2 and from G3."""
+        domains = {group: csp.get_domain() for group in csp.groups}
+        domains["G1"] = [(1, "AI_Lab")]
+        result = csp.ac3(domains)
+        self.assertTrue(all(slot != 1 for slot, _ in result["G2"]))
+        self.assertTrue(all(slot != 1 for slot, _ in result["G3"]))
+
+    def test_returns_none_when_no_solution_exists(self):
+        """Two constrained groups that can only share one slot make AC-3 fail."""
+        domains = {group: csp.get_domain() for group in csp.groups}
+        domains["G1"], domains["G2"] = [(1, "AI_Lab")], [(1, "Exam_Hall")]
+        self.assertIsNone(csp.ac3(domains))
+
+    def test_input_is_not_changed(self):
+        """The domains passed in stay the same."""
+        domains = {group: csp.get_domain() for group in csp.groups}
+        domains["G1"] = [(1, "AI_Lab")]
+        csp.ac3(domains)
+        self.assertEqual(len(domains["G2"]), 12)
+
+
 if __name__ == "__main__":
     unittest.main()
