@@ -303,5 +303,37 @@ class IsConsistentTests(unittest.TestCase):
         self.assertFalse(csp.is_consistent("G1", (1, "AI_Lab"), None))
 
 
+GOOD_SCHEDULE = {
+    "G4": (1, "AI_Lab"), "G1": (2, "AI_Lab"), "G2": (3, "AI_Lab"),
+    "G3": (3, "Exam_Hall"), "G5": (1, "Exam_Hall"), "G6": (2, "Exam_Hall"),
+}
+
+
+class CheckScheduleTests(unittest.TestCase):
+    def test_correct_schedule_has_no_problems(self):
+        """A hand-made correct schedule passes."""
+        self.assertEqual(csp.check_schedule(GOOD_SCHEDULE), [])
+
+    def test_each_kind_of_mistake_is_found(self):
+        """Every broken rule gives at least one problem."""
+        broken = [
+            {**GOOD_SCHEDULE, "G2": (2, "Seminar_Room")},    # G1 and G2 same slot
+            {**GOOD_SCHEDULE, "G3": (2, "Exam_Hall")},       # G1 and G3 same slot (examiner)
+            {**GOOD_SCHEDULE, "G5": (3, "Seminar_Room")},    # G2 and G5 same slot (supervisor)
+            {**GOOD_SCHEDULE, "G4": (4, "AI_Lab")},          # G4 not before G3
+            {**GOOD_SCHEDULE, "G6": (2, "AI_Lab")},          # G1 and G6 same slot and room
+        ]
+        for schedule in broken:
+            self.assertTrue(csp.check_schedule(schedule), schedule)
+
+    def test_missing_or_invalid_values(self):
+        """Missing groups, bad values and wrong types are reported, never raised."""
+        missing = dict(GOOD_SCHEDULE)
+        del missing["G6"]
+        self.assertTrue(csp.check_schedule(missing))
+        self.assertTrue(csp.check_schedule({**GOOD_SCHEDULE, "G1": (9, "AI_Lab")}))
+        self.assertTrue(csp.check_schedule(None))
+
+
 if __name__ == "__main__":
     unittest.main()

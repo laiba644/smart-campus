@@ -68,3 +68,34 @@ def is_consistent(group, value, assignment):
             elif first_slot == second_slot:
                 return False
     return True
+
+
+def check_schedule(schedule):
+    """
+    Check a COMPLETE schedule {group: (slot, room)} against every rule. Return a list of problems
+    (an empty list means the schedule is correct).
+    Roman Urdu: Final schedule ko dobara jaanchne ke liye; tests aur solve_schedule dono isay use karte hain.
+    """
+    if not isinstance(schedule, dict):
+        return ["Schedule must be a dictionary."]
+    domain = get_domain()
+    problems = []
+    for group in groups:
+        if group not in schedule:
+            problems.append(group + " has no slot.")
+        elif schedule[group] not in domain:
+            problems.append(group + " has an invalid slot or room.")
+    if problems:
+        return problems
+    for group_a, group_b, kind in constraints:
+        slot_a, slot_b = schedule[group_a][0], schedule[group_b][0]
+        if kind == "precedence":
+            if not slot_a < slot_b:
+                problems.append(group_a + " must be in an earlier slot than " + group_b + ".")
+        elif slot_a == slot_b:
+            problems.append(group_a + " and " + group_b + " cannot share a slot (" + kind + ").")
+    for index, group_a in enumerate(groups):
+        for group_b in groups[index + 1:]:
+            if schedule[group_a] == schedule[group_b]:
+                problems.append(group_a + " and " + group_b + " have the same slot and room.")
+    return problems
