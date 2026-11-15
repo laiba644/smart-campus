@@ -60,6 +60,25 @@ def fact_to_text(fact):
     return fact[0] + "(" + ", ".join(str(part) for part in fact[1:]) + ")"
 
 
+def match_atom(pattern, fact, bindings):
+    """
+    Match one rule pattern with one fact. Return the updated bindings dictionary, or None.
+    Roman Urdu: Pattern ("Enrolled", "?s", "?c") aur fact ("Enrolled", "Ali", "AI") match hon to
+    {"?s": "Ali", "?c": "AI"} milta hai. Pehle se bandha variable badal nahi sakta.
+    """
+    if len(pattern) != len(fact):
+        return None
+    new_bindings = dict(bindings)
+    for pattern_part, fact_part in zip(pattern, fact):
+        if pattern_part.startswith("?"):
+            if new_bindings.get(pattern_part, fact_part) != fact_part:
+                return None
+            new_bindings[pattern_part] = fact_part
+        elif pattern_part != fact_part:
+            return None
+    return new_bindings
+
+
 def forward_chaining(facts, rules):
     """OWNER Member 2. TODO: apply the rules until nothing new is found. Return all facts and how each new fact was made."""
     if not isinstance(facts, (set, list, tuple)) or not isinstance(rules, list):
