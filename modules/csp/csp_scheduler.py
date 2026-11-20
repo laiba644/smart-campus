@@ -152,3 +152,19 @@ def ac3(domains):
                 if neighbor != group_y and (neighbor, group_x) not in queue:
                     queue.append((neighbor, group_x))
     return new_domains
+
+
+def pick_group(assignment, domains):
+    """
+    MRV: choose the unassigned group with the fewest values left. On a tie, choose the group with the most
+    constraints, then the first one in the groups list. Returns None when every group is assigned.
+    Roman Urdu: Sab se mushkil group pehle, kyunke us ke paas sab se kam options hain.
+    """
+    unassigned = [group for group in groups if group not in assignment]
+    if not unassigned:
+        return None
+
+    def constraint_count(group):
+        return sum(1 for group_a, group_b, _ in constraints if group in (group_a, group_b))
+
+    return min(unassigned, key=lambda group: (len(domains[group]), -constraint_count(group), groups.index(group)))

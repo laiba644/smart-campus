@@ -408,5 +408,29 @@ class Ac3Tests(unittest.TestCase):
         self.assertEqual(len(domains["G2"]), 12)
 
 
+class PickGroupTests(unittest.TestCase):
+    def setUp(self):
+        """Every group starts with the full domain."""
+        self.domains = {group: csp.get_domain() for group in csp.groups}
+
+    def test_fewest_values_first(self):
+        """The group with the smallest domain is chosen."""
+        self.domains["G5"] = self.domains["G5"][:2]
+        self.assertEqual(csp.pick_group({}, self.domains), "G5")
+
+    def test_tie_goes_to_the_most_constrained_group(self):
+        """G3 has four constraints, more than any other group."""
+        self.assertEqual(csp.pick_group({}, self.domains), "G3")
+
+    def test_assigned_groups_are_skipped(self):
+        """A group that already has a value is never chosen again."""
+        self.assertNotEqual(csp.pick_group({"G3": (2, "AI_Lab")}, self.domains), "G3")
+
+    def test_none_when_everything_is_assigned(self):
+        """No group is left to choose."""
+        assigned = {group: (1, "AI_Lab") for group in csp.groups}
+        self.assertIsNone(csp.pick_group(assigned, self.domains))
+
+
 if __name__ == "__main__":
     unittest.main()
