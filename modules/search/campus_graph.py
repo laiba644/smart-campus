@@ -38,7 +38,7 @@ roads = [
 
 
 def build_graph():
-    """Builds the campus graph as a dictionary: place -> {neighbor: distance}."""
+    """Build the manual map with roads available in both directions."""
     graph = {place: {} for place in sorted(locations)}
     for place_a, place_b, distance in roads:
         graph[place_a][place_b] = distance

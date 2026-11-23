@@ -1,4 +1,4 @@
-pipelines = {
+PIPELINES = {
     "Navigation_Only": ["search"],
     "Eligibility_Check": ["logic"],
     "Booking_or_Scheduling": ["logic", "csp"],
@@ -8,7 +8,8 @@ pipelines = {
 
 
 def get_pipeline(request_type):
-    """Returns the ordered list of modules that must run for a request type."""
+    """Return the module sequence for a supported request type."""
     if not isinstance(request_type, str):
         return []
-    return list(pipelines.get(request_type, []))
+
+    return PIPELINES.get(request_type, []).copy()
