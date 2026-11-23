@@ -1,3 +1,6 @@
+from modules.search.heuristics import make_heuristics
+
+
 def error_result(message):
     """Create a standard error result."""
     return {
@@ -48,19 +51,12 @@ def build_path(parents, goal):
     return path[::-1]
 
 
-def dummy_result(graph, start, goal):
-    """Return a placeholder route after validating the input."""
-    checked = validate_search(graph, start, goal)
-
-    if checked["status"] == "error":
-        return checked
-
-    path = [start] if start == goal else [start, goal]
-
+def route_result(path, cost, explored):
+    """Build the successful result shared by search algorithms."""
     return {
         "path": path,
-        "cost": 0,
-        "explored": [start],
+        "cost": cost,
+        "explored": explored,
     }
 
 
@@ -85,12 +81,7 @@ def bfs(graph, start, goal):
 
         if current == goal:
             path = build_path(parents, goal)
-
-            return {
-                "path": path,
-                "cost": len(path) - 1,
-                "explored": explored,
-            }
+            return route_result(path, len(path) - 1, explored)
 
         for neighbor in graph[current]:
             if neighbor not in parents:
@@ -101,7 +92,7 @@ def bfs(graph, start, goal):
 
 
 def best_index(entries):
-    """Find the entry with the lowest cost using a loop."""
+    """Find the entry with the lowest priority using a loop."""
     best = 0
 
     for index in range(1, len(entries)):
@@ -111,14 +102,21 @@ def best_index(entries):
     return best
 
 
-def ucs(graph, start, goal):
-    """Find a minimum-cost route using a manual priority list."""
+def weighted_search(graph, start, goal, use_heuristic):
+    """Find a minimum-cost route with optional heuristic estimates."""
     checked = validate_search(graph, start, goal)
 
     if checked["status"] == "error":
         return checked
 
-    frontier = [(0, start)]
+    estimates = {
+        place: 0 for place in graph
+    }
+
+    if use_heuristic:
+        estimates = make_heuristics(graph, goal)
+
+    frontier = [(estimates[start], 0, start)]
     costs = {
         start: 0,
     }
@@ -129,7 +127,7 @@ def ucs(graph, start, goal):
 
     while frontier:
         index = best_index(frontier)
-        cost, current = frontier.pop(index)
+        _, cost, current = frontier.pop(index)
 
         if cost != costs[current]:
             continue
@@ -137,11 +135,8 @@ def ucs(graph, start, goal):
         explored.append(current)
 
         if current == goal:
-            return {
-                "path": build_path(parents, goal),
-                "cost": cost,
-                "explored": explored,
-            }
+            path = build_path(parents, goal)
+            return route_result(path, cost, explored)
 
         for neighbor, weight in graph[current].items():
             new_cost = cost + weight
@@ -149,12 +144,18 @@ def ucs(graph, start, goal):
             if new_cost < costs.get(neighbor, float("inf")):
                 costs[neighbor] = new_cost
                 parents[neighbor] = current
-                frontier.append((new_cost, neighbor))
+
+                priority = new_cost + estimates[neighbor]
+                frontier.append((priority, new_cost, neighbor))
 
     return error_result("No route found.")
 
 
-# TODO
+def ucs(graph, start, goal):
+    """Find a minimum-cost route using actual road costs."""
+    return weighted_search(graph, start, goal, False)
+
+
 def a_star(graph, start, goal):
-    """Return a placeholder until A-star is implemented."""
-    return dummy_result(graph, start, goal)
+    """Find a minimum-cost route using actual cost and a safe estimate."""
+    return weighted_search(graph, start, goal, True)
