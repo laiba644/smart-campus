@@ -179,4 +179,118 @@ input[type="range"] { width: 100%; accent-color: var(--cyan); }
   .top nav {
     margin-left: 0;
   }
+}.top > a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.top > a:hover {
+  text-decoration: underline;
+}
+
+#depth-limit {
+  width: 100%;
+  padding: 9px 10px;
+  background: #07090f;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+#depth-limit:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+#comparison-form .run:disabled {
+  opacity: 0.5;
+  cursor: wait;
+  box-shadow: none;
+}
+
+#comparison-form .run:disabled:hover {
+  background: transparent;
+  color: var(--green);
+}
+
+.comparison-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+
+#comparison-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+#comparison-table caption {
+  padding: 14px 0;
+  color: var(--cyan);
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#comparison-table th,
+#comparison-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+#comparison-table th {
+  background: #101b26;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+#comparison-table tbody tr:nth-child(even) {
+  background: #0e1420;
+}
+
+#comparison-table tbody tr:hover {
+  background: #142131;
+}
+
+#comparison-table td:first-child {
+  color: var(--text);
+  font-weight: 600;
+  min-width: 150px;
+}
+
+#comparison-table td:nth-child(3) {
+  min-width: 240px;
+  max-width: 380px;
+  overflow-wrap: anywhere;
+}
+
+#comparison-table td:last-child {
+  min-width: 180px;
+}
+
+#comparison-table .result-ok td:nth-child(2) {
+  color: var(--green);
+  font-weight: 600;
+}
+
+#comparison-table .result-error td:nth-child(2),
+#comparison-table .result-error td:last-child {
+  color: var(--amber);
+}
+
+#comparison-table td:nth-child(4),
+#comparison-table td:nth-child(6),
+#comparison-table td:nth-child(7) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#comparison-message {
+  overflow-wrap: anywhere;
 }
