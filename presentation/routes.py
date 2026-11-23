@@ -13,6 +13,12 @@ def home():
     return render_template("index.html")
 
 
+@pages.route("/comparison")
+def comparison_page():
+    """Show the search algorithm comparison page."""
+    return render_template("comparison.html")
+
+
 @pages.route("/api/options")
 def options():
     """Send the choices needed by the request form."""

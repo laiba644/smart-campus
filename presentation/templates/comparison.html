@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Comparison</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>SEARCH COMPARISON</h1>
+      <p>Compare nine algorithms on the same campus locations.</p>
+    </div>
+    <a href="/">Back to campus requests</a>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Compare Routes</h2>
+
+      <form id="comparison-form">
+        <div class="field">
+          <label for="compare-source">Source</label>
+          <select id="compare-source" required></select>
+        </div>
+
+        <div class="field">
+          <label for="compare-destination">Destination</label>
+          <select id="compare-destination" required></select>
+        </div>
+
+        <div class="field">
+          <label for="depth-limit">DLS depth limit</label>
+          <input
+            id="depth-limit"
+            type="number"
+            min="0"
+            step="1"
+            value="3"
+            required
+          >
+        </div>
+
+        <button id="compare-button" type="submit" class="run" disabled>
+          COMPARE ALGORITHMS
+        </button>
+      </form>
+    </section>
+
+    <section class="results">
+      <div class="banner idle">
+        <h2>ALGORITHM RESULTS</h2>
+        <p id="comparison-message" role="status" aria-live="polite">
+          Loading campus locations...
+        </p>
+      </div>
+
+      <div class="panel">
+        <p>
+          Unweighted algorithms report edge count.
+          Weighted algorithms report total road cost.
+          Processed nodes count visits, including repeated visits.
+        </p>
+
+        <div class="comparison-table-wrap">
+          <table id="comparison-table" hidden>
+            <caption id="comparison-caption">Search results</caption>
+            <thead>
+              <tr>
+                <th scope="col">Algorithm</th>
+                <th scope="col">Status</th>
+                <th scope="col">Path</th>
+                <th scope="col">Cost</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Steps</th>
+                <th scope="col">Processed nodes</th>
+                <th scope="col">Message</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='comparison.js') }}"></script>
+</body>
+</html>
