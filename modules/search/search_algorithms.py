@@ -100,10 +100,58 @@ def bfs(graph, start, goal):
     return error_result("No route found.")
 
 
-# TODO
+def best_index(entries):
+    """Find the entry with the lowest cost using a loop."""
+    best = 0
+
+    for index in range(1, len(entries)):
+        if entries[index][0] < entries[best][0]:
+            best = index
+
+    return best
+
+
 def ucs(graph, start, goal):
-    """Return a placeholder until UCS is implemented."""
-    return dummy_result(graph, start, goal)
+    """Find a minimum-cost route using a manual priority list."""
+    checked = validate_search(graph, start, goal)
+
+    if checked["status"] == "error":
+        return checked
+
+    frontier = [(0, start)]
+    costs = {
+        start: 0,
+    }
+    parents = {
+        start: None,
+    }
+    explored = []
+
+    while frontier:
+        index = best_index(frontier)
+        cost, current = frontier.pop(index)
+
+        if cost != costs[current]:
+            continue
+
+        explored.append(current)
+
+        if current == goal:
+            return {
+                "path": build_path(parents, goal),
+                "cost": cost,
+                "explored": explored,
+            }
+
+        for neighbor, weight in graph[current].items():
+            new_cost = cost + weight
+
+            if new_cost < costs.get(neighbor, float("inf")):
+                costs[neighbor] = new_cost
+                parents[neighbor] = current
+                frontier.append((new_cost, neighbor))
+
+    return error_result("No route found.")
 
 
 # TODO
