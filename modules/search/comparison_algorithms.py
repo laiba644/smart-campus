@@ -137,3 +137,81 @@ def ids(graph, start, goal):
     result["explored"] = explored
 
     return result
+
+
+def expand_layer(graph, frontier, parents, other_parents, explored):
+    """Expand one BFS level until the two searches meet."""
+    next_frontier = []
+
+    for current in frontier:
+        explored.append(current)
+
+        for neighbor in graph[current]:
+            if neighbor not in parents:
+                parents[neighbor] = current
+                next_frontier.append(neighbor)
+
+                if neighbor in other_parents:
+                    return neighbor, next_frontier
+
+    return None, next_frontier
+
+
+def bidirectional_bfs(graph, start, goal):
+    """Find a fewest-edge route by searching from both endpoints."""
+    checked = validate_search(graph, start, goal)
+
+    if checked["status"] == "error":
+        return checked
+
+    if start == goal:
+        return route_result([start], 0, [start])
+
+    reverse_graph = {
+        place: {} for place in graph
+    }
+
+    for place, neighbors in graph.items():
+        for neighbor in neighbors:
+            reverse_graph[neighbor][place] = 1
+
+    forward = [start]
+    backward = [goal]
+
+    from_start = {
+        start: None,
+    }
+    from_goal = {
+        goal: None,
+    }
+    explored = []
+
+    while forward and backward:
+        meeting, forward = expand_layer(
+            graph,
+            forward,
+            from_start,
+            from_goal,
+            explored,
+        )
+
+        if meeting is None:
+            meeting, backward = expand_layer(
+                reverse_graph,
+                backward,
+                from_goal,
+                from_start,
+                explored,
+            )
+
+        if meeting is not None:
+            path = build_path(from_start, meeting)
+            current = from_goal[meeting]
+
+            while current is not None:
+                path.append(current)
+                current = from_goal[current]
+
+            return route_result(path, len(path) - 1, explored)
+
+    return error_result("No route found.")
