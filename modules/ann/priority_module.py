@@ -1,24 +1,27 @@
 from math import isfinite
-from modules import validate_text_fields
+
+from modules.ann.ann_features import make_feature_vector, priority_names
 
 
 def predict_priority(request):
-    """OWNER Member 3: replace dummy priority with an MLP; ANN never grants permission."""
-    result = validate_text_fields(request, ["user_role", "request_type"])
-    if result["status"] == "error":
-        return result
-    if request["user_role"] not in ("Student", "Instructor", "Staff"):
-        return {"status": "error", "message": "Unknown role."}
-    if request["request_type"] not in ("Urgent_Service_Request", "Full_Service_Request"):
-        return {"status": "error", "message": "Unsupported ANN request type."}
-    for field in ("severity", "time_sensitivity", "crowd_level", "distance"):
-        value = request.get(field)
-        low, high = (0, 15) if field == "distance" else (1, 5)
-        if type(value) not in (int, float) or not low <= value <= high:
-            return {"status": "error", "message": "Invalid " + field}
-        if not isfinite(value):
-            return {"status": "error", "message": "Invalid " + field}
-    eligibility = request.get("eligibility", -1)
-    if type(eligibility) not in (int, float) or eligibility not in (-1, 0, 1):
-        return {"status": "error", "message": "Invalid eligibility feature."}
-    return {"status": "ok", "priority": "Normal", "confidence": 0.5}
+    """Return learned request priority and probability, or a safe error dictionary."""
+    features = make_feature_vector(request)
+    if isinstance(features, dict):
+        return features
+    try:
+        from modules.ann.mlp_model import get_model
+
+        model = get_model()
+        if isinstance(model, dict):
+            return model
+        probabilities = model.predict_proba([features])[0]
+        class_index = int(probabilities.argmax())
+        priority = str(model.classes_[class_index])
+        confidence = float(probabilities[class_index])
+        if priority not in priority_names or not isfinite(confidence) or not 0 <= confidence <= 1:
+            return {"status": "error", "message": "The priority model returned an invalid prediction."}
+        return {"status": "ok", "priority": priority, "confidence": confidence}
+    except ImportError:
+        return {"status": "error", "message": "Install requirements.txt to enable ANN prediction."}
+    except (OSError, TypeError, ValueError, OverflowError) as error:
+        return {"status": "error", "message": "Priority prediction failed: " + str(error)}
