@@ -33,3 +33,78 @@ def dfs(graph, start, goal):
                 stack.append(neighbor)
 
     return error_result("No route found.")
+
+
+def depth_visit(graph, current, goal, remaining, path, explored):
+    """Explore one depth-limited branch and report a route or cutoff."""
+    explored.append(current)
+
+    if current == goal:
+        return path[:], False
+
+    if remaining == 0:
+        for neighbor in graph[current]:
+            if neighbor not in path:
+                return None, True
+
+        return None, False
+
+    cutoff = False
+
+    for neighbor in graph[current]:
+        if neighbor not in path:
+            path.append(neighbor)
+
+            found, stopped = depth_visit(
+                graph,
+                neighbor,
+                goal,
+                remaining - 1,
+                path,
+                explored,
+            )
+
+            path.pop()
+
+            if found is not None:
+                return found, False
+
+            if stopped:
+                cutoff = True
+
+    return None, cutoff
+
+
+def dls(graph, start, goal, limit):
+    """Find a route within a maximum number of edges."""
+    checked = validate_search(graph, start, goal)
+
+    if checked["status"] == "error":
+        return checked
+
+    if type(limit) is not int or limit < 0:
+        return error_result("Depth limit must be a nonnegative integer.")
+
+    explored = []
+
+    path, cutoff = depth_visit(
+        graph,
+        start,
+        goal,
+        limit,
+        [start],
+        explored,
+    )
+
+    if path is not None:
+        return route_result(path, len(path) - 1, explored)
+
+    if cutoff:
+        result = error_result("Depth limit reached.")
+    else:
+        result = error_result("No route found.")
+
+    result["cutoff"] = cutoff
+    result["explored"] = explored
+
+    return result
