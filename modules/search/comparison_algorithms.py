@@ -108,3 +108,32 @@ def dls(graph, start, goal, limit):
     result["explored"] = explored
 
     return result
+
+
+def ids(graph, start, goal):
+    """Find a fewest-edge route using increasing depth limits."""
+    checked = validate_search(graph, start, goal)
+
+    if checked["status"] == "error":
+        return checked
+
+    explored = []
+
+    for limit in range(len(graph)):
+        result = dls(graph, start, goal, limit)
+        explored.extend(result.get("explored", []))
+
+        if result.get("status") != "error":
+            return route_result(
+                result["path"],
+                result["cost"],
+                explored,
+            )
+
+        if not result.get("cutoff", False):
+            break
+
+    result = error_result("No route found.")
+    result["explored"] = explored
+
+    return result
