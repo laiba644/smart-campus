@@ -150,3 +150,17 @@ input[type="range"] { width: 100%; accent-color: var(--cyan); }
   .layout { grid-template-columns: 1fr; }
   .cards { grid-template-columns: 1fr; }
 }
+.top nav {
+  transform: translateX(60px);
+}
+
+.top nav a {
+  display: inline-block;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .top nav {
+    transform: none;
+  }
+}
