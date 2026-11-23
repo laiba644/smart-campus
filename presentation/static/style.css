@@ -164,3 +164,19 @@ input[type="range"] { width: 100%; accent-color: var(--cyan); }
     transform: none;
   }
 }
+.top nav {
+  transform: none;
+  margin-left: auto;
+}
+
+.top nav a {
+  display: inline-block;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .top nav {
+    margin-left: 0;
+  }
+}
