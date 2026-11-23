@@ -48,15 +48,30 @@ For the perceptron, use a binary label: 1 if the priority is High or Urgent, els
 ```python
 from modules.ann.priority_module import predict_priority
 request = {"user_role": "Student", "request_type": "Urgent_Service_Request", "severity": 5,
-           "time_sensitivity": 5, "crowd_level": 4, "distance": 2, "eligibility": 1}
+           "time_sensitivity": 5, "crowd_level": 4, "distance": 2, "eligibility": -1}
 print(predict_priority(request))
 ```
 Then run `python app.py` and try `Urgent_Service_Request`. The priority card shows your result.
 
-The skeleton needs Flask only. Ask the integration owner to enable scikit-learn when the real MLP is implemented.
+Flask and scikit-learn are included in `requirements.txt`. From the repository root, use the native Windows environment to install, evaluate, test and launch the app.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m modules.ann.evaluate
+.\.venv\Scripts\python.exe -m unittest discover -v
+.\.venv\Scripts\python.exe app.py
+```
+
+`evaluate.py` prints both accuracies and a confusion matrix whose rows are actual labels and columns are predicted labels. The class order is Low, Normal, High, Urgent.
+
+The supplied `priority_dataset.csv` contains 1,200 synthetic requests generated with seed 42. Its score uses scaled severity (45%), time sensitivity (40%), crowd level (10%) and distance (5%). Cutoffs 0.32, 0.52 and 0.72 produce the four labels. Role and request type are retained as inputs, and eligibility stays unknown at -1. These scoring choices are project assumptions. The generator uses deterministic labels.
+
+Both models use the same stratified 960-row training and 240-row test split. The MLP uses the diagram's 7-4-3-4 architecture, tanh hidden activations and the L-BFGS optimizer. The returned confidence is the predicted class probability. The web process trains the MLP on its first valid ANN request and reuses it under a lock for later requests.
+
+To regenerate the CSV, run `.\.venv\Scripts\python.exe -m modules.ann.make_dataset`. Restart Flask after changing the dataset so the cached model is retrained.
 
 ## Report: what to write
 Why a Perceptron baseline and an MLP, the 7 features and scaling, the dataset, both accuracies, the confusion matrix, and the rule that ANN gives priority only.
 
-## Skeleton helper behavior
-Unimplemented training/feature helpers return an error dictionary instead of raising NotImplementedError. The public predict_priority function still returns its valid dummy result. Replace these helper placeholders in your own files. Synthetic-data metrics only measure performance on your synthetic labeling rules, not real campus accuracy.
+## Implemented helper behavior
+Feature, dataset and training helpers return error dictionaries for invalid data. The public `predict_priority` function uses the trained MLP. Synthetic-data metrics measure agreement with the designed labeling policy. Real campus performance requires evaluation using real requests.

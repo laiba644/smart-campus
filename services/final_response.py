@@ -69,7 +69,7 @@ def build_response(request, results, errors):
     status = "failed" if errors else get_status(results)
     sentences = [describe_step(step, result) for step, result in results.items()]
     sentences.extend(errors)
-    sentences.append("Skeleton demo: AI results are placeholders; no booking is saved.")
+    sentences.append("Campus demo: no booking is saved.")
     return {
         "status": status,
         "headline": headlines[status],
