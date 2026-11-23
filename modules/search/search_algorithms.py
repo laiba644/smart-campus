@@ -36,6 +36,18 @@ def validate_search(graph, start, goal):
     }
 
 
+def build_path(parents, goal):
+    """Build the route by following parents back to the start."""
+    path = []
+    current = goal
+
+    while current is not None:
+        path.append(current)
+        current = parents[current]
+
+    return path[::-1]
+
+
 def dummy_result(graph, start, goal):
     """Return a placeholder route after validating the input."""
     checked = validate_search(graph, start, goal)
@@ -52,10 +64,40 @@ def dummy_result(graph, start, goal):
     }
 
 
-# TODO
 def bfs(graph, start, goal):
-    """Return a placeholder until BFS is implemented."""
-    return dummy_result(graph, start, goal)
+    """Find a fewest-edge route using a manual FIFO queue."""
+    checked = validate_search(graph, start, goal)
+
+    if checked["status"] == "error":
+        return checked
+
+    queue = [start]
+    head = 0
+    parents = {
+        start: None,
+    }
+    explored = []
+
+    while head < len(queue):
+        current = queue[head]
+        head += 1
+        explored.append(current)
+
+        if current == goal:
+            path = build_path(parents, goal)
+
+            return {
+                "path": path,
+                "cost": len(path) - 1,
+                "explored": explored,
+            }
+
+        for neighbor in graph[current]:
+            if neighbor not in parents:
+                parents[neighbor] = current
+                queue.append(neighbor)
+
+    return error_result("No route found.")
 
 
 # TODO
