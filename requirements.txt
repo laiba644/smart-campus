@@ -1,2 +1,2 @@
 Flask>=3.0,<4.0
-# scikit-learn: enable later when Member 3 implements the MLP.
+scikit-learn>=1.5,<2.0
