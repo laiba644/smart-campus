@@ -25,6 +25,8 @@ def get_starting_facts():
         # Instructors (rule R1 Teaches ko Instructor bana deta hai)
         ("Teaches", "Dr_Khan", "AI"),
         ("Teaches", "Dr_Zain", "Databases"),
+        # Staff: Noor campus staff hai, uska lab access rule R6 se aata hai
+        ("Staff", "Noor"),
     }
 
 
