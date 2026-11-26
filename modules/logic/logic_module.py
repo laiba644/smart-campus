@@ -1,4 +1,18 @@
 from modules import validate_text_fields
+from modules.logic import knowledge_base as kb
+
+# =============================================================================
+# This file is written by two people. Edit only your own functions, so the two
+# branches can be merged without conflicts. Contracts: docs/LOGIC_MODULE_SPLIT.md
+#   Laiba  : check_request, is_eligible, can_use_lab, can_take_course,
+#            explain_rejection, check_goal
+#   Maryam : get_derived_facts, find_user, user_has_role, check_user
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# LAIBA: the two public functions (contracts unchanged)
+# -----------------------------------------------------------------------------
 
 
 def check_request(request):
@@ -23,3 +37,54 @@ def is_eligible(user_name, course):
     if result["status"] == "error":
         return result
     return True
+
+
+# -----------------------------------------------------------------------------
+# MARYAM: who is the user?  (the user exists and has the stated role)
+# -----------------------------------------------------------------------------
+
+
+def get_derived_facts():
+    """
+    Run forward chaining on the starting facts and rules. Returns (all_facts, how_made).
+    Roman Urdu: Har request ke liye taaza facts banata hai, taake koi purani request ka asar na rahe.
+    """
+    return kb.forward_chaining(kb.get_starting_facts(), kb.get_rules())
+
+
+# -----------------------------------------------------------------------------
+# LAIBA: what may the user do?  (lab access, course eligibility, reasons)
+# -----------------------------------------------------------------------------
+
+
+def can_use_lab(user_name, facts):
+    """
+    OWNER Laiba. Return True if ("UsesLab", user_name, "Lab1") is in facts, otherwise False.
+    user_name is the name returned by find_user; facts come from get_derived_facts.
+    """
+    raise NotImplementedError("Laiba: can_use_lab is not written yet")
+
+
+def can_take_course(user_name, course, facts):
+    """
+    OWNER Laiba. Return True if ("Eligible", user_name, course) is in facts, or the user teaches
+    the course (("Instructor", user_name, course) is in facts). Otherwise False.
+    """
+    raise NotImplementedError("Laiba: can_take_course is not written yet")
+
+
+def explain_rejection(user_name, user_role, request_type, course):
+    """
+    OWNER Laiba. Return a clear English sentence that says why the request is rejected, for example
+    "Sara has not completed Programming_Fundamentals, which AI needs (rule R3)." Never crash on unknown input.
+    """
+    raise NotImplementedError("Laiba: explain_rejection is not written yet")
+
+
+def check_goal(request, user_name, facts, how_made):
+    """
+    OWNER Laiba. Decide the request by its type (table in docs/LOGIC_MODULE_SPLIT.md).
+    Returns {"allowed": bool, "reason": str, "proof": list of text lines}.
+    Use kb.explain_fact(fact, how_made) for the proof of an allowed request.
+    """
+    raise NotImplementedError("Laiba: check_goal is not written yet")

@@ -25,5 +25,16 @@ class StaffRuleTests(unittest.TestCase):
         self.assertEqual(how_made[("UsesLab", "Noor", "Lab1")][0], "R6")
 
 
+class GetDerivedFactsTests(unittest.TestCase):
+    def test_derived_facts_and_fresh_copy(self):
+        """Instructors come from rule R1, and changing one result does not change the next."""
+        facts, how_made = lm.get_derived_facts()
+        self.assertIn(("Instructor", "Dr_Khan", "AI"), facts)
+        self.assertEqual(how_made[("Instructor", "Dr_Khan", "AI")][0], "R1")
+        facts.add(("Student", "Fake"))
+        again, _ = lm.get_derived_facts()
+        self.assertNotIn(("Student", "Fake"), again)
+
+
 if __name__ == "__main__":
     unittest.main()
