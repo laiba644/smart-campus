@@ -70,6 +70,18 @@ def find_user(user_name, facts):
     return min(found) if found else None
 
 
+def user_has_role(user_name, user_role, facts):
+    """
+    Return True if the facts say that this user has this role (Student, Instructor or Staff).
+    Use the name returned by find_user. An instructor is a user with a derived ("Instructor", name, course) fact.
+    Roman Urdu: Role ka saboot facts mein dhoondta hai; Instructor ka saboot rule R1 se bana fact hai.
+    """
+    if user_role not in ROLE_NAMES or not isinstance(facts, (set, list, tuple)):
+        return False
+    return any(isinstance(fact, tuple) and len(fact) >= 2 and fact[0] == user_role and fact[1] == user_name
+               for fact in facts)
+
+
 # -----------------------------------------------------------------------------
 # LAIBA: what may the user do?  (lab access, course eligibility, reasons)
 # -----------------------------------------------------------------------------

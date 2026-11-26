@@ -53,5 +53,18 @@ class FindUserTests(unittest.TestCase):
         self.assertIsNone(lm.find_user("Ali", []))
 
 
+class UserHasRoleTests(unittest.TestCase):
+    def test_roles_come_from_the_facts(self):
+        """Students, derived instructors and staff are recognised; wrong or unknown roles are False."""
+        facts, _ = lm.get_derived_facts()
+        self.assertTrue(lm.user_has_role("Ali", "Student", facts))
+        self.assertTrue(lm.user_has_role("Dr_Khan", "Instructor", facts))
+        self.assertTrue(lm.user_has_role("Noor", "Staff", facts))
+        self.assertFalse(lm.user_has_role("Ali", "Instructor", facts))
+        self.assertFalse(lm.user_has_role("Dr_Khan", "Student", facts))
+        self.assertFalse(lm.user_has_role("Ali", "Dean", facts))
+        self.assertFalse(lm.user_has_role("Ali", "Student", None))
+
+
 if __name__ == "__main__":
     unittest.main()
