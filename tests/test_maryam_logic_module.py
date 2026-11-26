@@ -66,5 +66,26 @@ class UserHasRoleTests(unittest.TestCase):
         self.assertFalse(lm.user_has_role("Ali", "Student", None))
 
 
+class CheckUserTests(unittest.TestCase):
+    def test_registered_user_with_the_right_role_passes(self):
+        """The KB spelling of the name is returned and there is no rejection."""
+        facts, _ = lm.get_derived_facts()
+        self.assertEqual(lm.check_user("Ali", "Student", facts), ("Ali", None))
+        self.assertEqual(lm.check_user("dr khan", "Instructor", facts), ("Dr_Khan", None))
+
+    def test_unknown_user_and_wrong_role_are_rejected_with_a_reason(self):
+        """Both rejections have allowed, reason and proof, and say why."""
+        facts, _ = lm.get_derived_facts()
+        name, unknown = lm.check_user("Ayesha", "Student", facts)
+        self.assertIsNone(name)
+        self.assertIs(unknown["allowed"], False)
+        self.assertIn("not in the campus records", unknown["reason"])
+        name, wrong = lm.check_user("Ali", "Instructor", facts)
+        self.assertIsNone(name)
+        self.assertEqual(set(wrong), {"allowed", "reason", "proof"})
+        self.assertIn("registered as Student, not as Instructor", wrong["reason"])
+        self.assertIn("Student(Ali) is in the knowledge base", wrong["proof"])
+
+
 if __name__ == "__main__":
     unittest.main()

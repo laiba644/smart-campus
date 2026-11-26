@@ -82,6 +82,27 @@ def user_has_role(user_name, user_role, facts):
                for fact in facts)
 
 
+def check_user(user_name, user_role, facts):
+    """
+    Check that the user exists and has the stated role.
+    Returns (canonical_name, None) when all is fine, or (None, rejection) where rejection is
+    {"allowed": False, "reason": ..., "proof": [...]} and can be returned by check_request as it is.
+    Roman Urdu: Pehle dekhta hai user maujood hai, phir role sahi hai ya nahi. Galat ho to wajah ke saath reject.
+    """
+    name = find_user(user_name, facts)
+    if name is None:
+        return None, {"allowed": False, "reason": str(user_name) + " is not in the campus records.",
+                      "proof": ["No Student, Instructor or Staff fact exists for " + str(user_name) + "."]}
+    if not user_has_role(name, user_role, facts):
+        roles = [role for role in ROLE_NAMES if user_has_role(name, role, facts)]
+        proof = sorted(kb.fact_to_text(fact) + " is in the knowledge base" for fact in facts
+                       if isinstance(fact, tuple) and len(fact) >= 2 and fact[0] in roles and fact[1] == name)
+        return None, {"allowed": False,
+                      "reason": name + " is registered as " + " and ".join(roles) + ", not as " + str(user_role) + ".",
+                      "proof": proof}
+    return name, None
+
+
 # -----------------------------------------------------------------------------
 # LAIBA: what may the user do?  (lab access, course eligibility, reasons)
 # -----------------------------------------------------------------------------
