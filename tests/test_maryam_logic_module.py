@@ -36,5 +36,22 @@ class GetDerivedFactsTests(unittest.TestCase):
         self.assertNotIn(("Student", "Fake"), again)
 
 
+class FindUserTests(unittest.TestCase):
+    def test_spelling_is_forgiving(self):
+        """Capital letters and spaces do not matter, and instructors are found too."""
+        facts, _ = lm.get_derived_facts()
+        self.assertEqual(lm.find_user("ali", facts), "Ali")
+        self.assertEqual(lm.find_user("dr khan", facts), "Dr_Khan")
+        self.assertEqual(lm.find_user("  NOOR ", facts), "Noor")
+
+    def test_unknown_or_bad_input_gives_none(self):
+        """Nothing crashes and nothing is invented."""
+        facts, _ = lm.get_derived_facts()
+        for name in ("Ayesha", "", "   ", None, 5, ["Ali"]):
+            self.assertIsNone(lm.find_user(name, facts), name)
+        self.assertIsNone(lm.find_user("Ali", None))
+        self.assertIsNone(lm.find_user("Ali", []))
+
+
 if __name__ == "__main__":
     unittest.main()

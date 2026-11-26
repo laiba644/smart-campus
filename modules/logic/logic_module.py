@@ -52,6 +52,24 @@ def get_derived_facts():
     return kb.forward_chaining(kb.get_starting_facts(), kb.get_rules())
 
 
+ROLE_NAMES = ("Student", "Instructor", "Staff")
+
+
+def find_user(user_name, facts):
+    """
+    Return the user's name exactly as written in the knowledge base, or None if there is no such user.
+    Capital/small letters are ignored and a space counts as "_" ("dr khan" finds "Dr_Khan").
+    Pass the facts from get_derived_facts, so instructors (derived by rule R1) are found too.
+    Roman Urdu: Form mein "dr khan" likha ho to bhi KB wala naam "Dr_Khan" milta hai.
+    """
+    if not isinstance(user_name, str) or not user_name.strip() or not isinstance(facts, (set, list, tuple)):
+        return None
+    wanted = user_name.strip().replace(" ", "_").lower()
+    found = {fact[1] for fact in facts
+             if isinstance(fact, tuple) and len(fact) >= 2 and fact[0] in ROLE_NAMES and fact[1].lower() == wanted}
+    return min(found) if found else None
+
+
 # -----------------------------------------------------------------------------
 # LAIBA: what may the user do?  (lab access, course eligibility, reasons)
 # -----------------------------------------------------------------------------
