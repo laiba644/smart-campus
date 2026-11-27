@@ -16,19 +16,45 @@ from modules.logic import knowledge_base as kb
 
 
 def check_request(request):
-    """OWNER Member 2. TODO: check role and rules with the knowledge base. Return allowed, reason and proof."""
-    result = validate_text_fields(request, ["user_name", "user_role", "request_type"])
+    """Validate a request and check user identity and goal permissions."""
+    result = validate_text_fields(
+        request,
+        ["user_name", "user_role", "request_type"],
+    )
     if result["status"] == "error":
         return result
-    if request["user_role"] not in ("Student", "Instructor", "Staff"):
-        return {"status": "error", "message": "Unknown role."}
-    if request["request_type"] not in ("Eligibility_Check", "Booking_or_Scheduling", "Urgent_Service_Request", "Full_Service_Request"):
-        return {"status": "error", "message": "Unsupported logic request type."}
+    if request["user_role"] not in ROLE_NAMES:
+        return {
+            "status": "error",
+            "message": "Unknown role.",
+        }
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if request["request_type"] not in supported:
+        return {
+            "status": "error",
+            "message": "Unsupported logic request type.",
+        }
     if request["request_type"] == "Eligibility_Check":
         result = validate_text_fields(request, ["course"])
         if result["status"] == "error":
             return result
-    return {"allowed": True, "reason": "Dummy logic: request allowed", "proof": []}
+    derived = get_derived_facts()
+    if isinstance(derived, dict):
+        return derived
+    facts, how_made = derived
+    user_name, rejection = check_user(
+        request["user_name"],
+        request["user_role"],
+        facts,
+    )
+    if rejection is not None:
+        return rejection
+    return check_goal(request, user_name, facts, how_made)
 
 
 def is_eligible(user_name, course):
