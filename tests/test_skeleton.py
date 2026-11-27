@@ -111,15 +111,15 @@ class RegressionTests(unittest.TestCase):
         request = {**make_request("Urgent_Service_Request"), "eligibility": 1}
         self.assertEqual(prepare_request(request)["request"]["eligibility"], -1)
 
-    def test_pending_helpers(self):
-        """Keep unused ANN helpers callable without NotImplementedError."""
+    def test_ann_helper_validation(self):
+        """ANN helpers reject invalid data and the supplied dataset loads successfully."""
         from modules.ann.ann_features import make_feature_vector
         from modules.ann.make_dataset import make_dataset, load_dataset
         from modules.ann.mlp_model import train_mlp
         from modules.ann.perceptron import Perceptron
         self.assertEqual(make_feature_vector({})["status"], "error")
-        self.assertEqual(make_dataset()["status"], "error")
-        self.assertEqual(load_dataset()["status"], "error")
+        self.assertEqual(make_dataset(sample_count=0)["status"], "error")
+        self.assertEqual(load_dataset()["status"], "ok")
         self.assertEqual(train_mlp([], [])["status"], "error")
         self.assertEqual(Perceptron(7).predict([])["status"], "error")
 
