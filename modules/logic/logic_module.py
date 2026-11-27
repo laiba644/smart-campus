@@ -32,12 +32,22 @@ def check_request(request):
 
 
 def is_eligible(user_name, course):
-    """OWNER Member 2. TODO: return True if Eligible(user_name, course) can be proved from the knowledge base."""
-    result = validate_text_fields({"user_name": user_name, "course": course}, ["user_name", "course"])
+    """Check course permission using fresh facts and the canonical user name."""
+    result = validate_text_fields(
+        {
+            "user_name": user_name,
+            "course": course,
+        },
+        ["user_name", "course"],
+    )
+
     if result["status"] == "error":
         return result
-    return True
-
+    facts, _ = get_derived_facts()
+    name = find_user(user_name, facts)
+    if name is None:
+        return False
+    return can_take_course(name, course, facts)
 
 # -----------------------------------------------------------------------------
 # MARYAM: who is the user?  (the user exists and has the stated role)
@@ -103,38 +113,30 @@ def check_user(user_name, user_role, facts):
     return name, None
 
 
-# -----------------------------------------------------------------------------
+
 # LAIBA: what may the user do?  (lab access, course eligibility, reasons)
-# -----------------------------------------------------------------------------
+
 
 
 def can_use_lab(user_name, facts):
     """Return whether the facts prove access to Lab1."""
     if not isinstance(user_name, str) or not user_name.strip():
         return False
-
     if not isinstance(facts, (set, list, tuple)):
         return False
 
     return ("UsesLab", user_name, "Lab1") in facts
-
-
 def can_take_course(user_name, course, facts):
     """Return whether the user is eligible for or teaches the course."""
     if not isinstance(user_name, str) or not user_name.strip():
         return False
-
     if not isinstance(course, str) or not course.strip():
         return False
-
     if not isinstance(facts, (set, list, tuple)):
         return False
-
     eligible = ("Eligible", user_name, course) in facts
     instructor = ("Instructor", user_name, course) in facts
-
     return eligible or instructor
-
 
 def explain_rejection(user_name, user_role, request_type, course):
     """
@@ -142,7 +144,6 @@ def explain_rejection(user_name, user_role, request_type, course):
     "Sara has not completed Programming_Fundamentals, which AI needs (rule R3)." Never crash on unknown input.
     """
     raise NotImplementedError("Laiba: explain_rejection is not written yet")
-
 
 def check_goal(request, user_name, facts, how_made):
     """
