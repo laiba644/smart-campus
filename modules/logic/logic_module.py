@@ -16,28 +16,64 @@ from modules.logic import knowledge_base as kb
 
 
 def check_request(request):
-    """OWNER Member 2. TODO: check role and rules with the knowledge base. Return allowed, reason and proof."""
-    result = validate_text_fields(request, ["user_name", "user_role", "request_type"])
+    """Validate a request and check user identity and goal permissions."""
+    result = validate_text_fields(
+        request,
+        ["user_name", "user_role", "request_type"],
+    )
     if result["status"] == "error":
         return result
-    if request["user_role"] not in ("Student", "Instructor", "Staff"):
-        return {"status": "error", "message": "Unknown role."}
-    if request["request_type"] not in ("Eligibility_Check", "Booking_or_Scheduling", "Urgent_Service_Request", "Full_Service_Request"):
-        return {"status": "error", "message": "Unsupported logic request type."}
+    if request["user_role"] not in ROLE_NAMES:
+        return {
+            "status": "error",
+            "message": "Unknown role.",
+        }
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if request["request_type"] not in supported:
+        return {
+            "status": "error",
+            "message": "Unsupported logic request type.",
+        }
     if request["request_type"] == "Eligibility_Check":
         result = validate_text_fields(request, ["course"])
         if result["status"] == "error":
             return result
-    return {"allowed": True, "reason": "Dummy logic: request allowed", "proof": []}
+    derived = get_derived_facts()
+    if isinstance(derived, dict):
+        return derived
+    facts, how_made = derived
+    user_name, rejection = check_user(
+        request["user_name"],
+        request["user_role"],
+        facts,
+    )
+    if rejection is not None:
+        return rejection
+    return check_goal(request, user_name, facts, how_made)
 
 
 def is_eligible(user_name, course):
-    """OWNER Member 2. TODO: return True if Eligible(user_name, course) can be proved from the knowledge base."""
-    result = validate_text_fields({"user_name": user_name, "course": course}, ["user_name", "course"])
+    """Check course permission using fresh facts and the canonical user name."""
+    result = validate_text_fields(
+        {
+            "user_name": user_name,
+            "course": course,
+        },
+        ["user_name", "course"],
+    )
+
     if result["status"] == "error":
         return result
-    return True
-
+    facts, _ = get_derived_facts()
+    name = find_user(user_name, facts)
+    if name is None:
+        return False
+    return can_take_course(name, course, facts)
 
 # -----------------------------------------------------------------------------
 # MARYAM: who is the user?  (the user exists and has the stated role)
@@ -103,39 +139,115 @@ def check_user(user_name, user_role, facts):
     return name, None
 
 
-# -----------------------------------------------------------------------------
+
 # LAIBA: what may the user do?  (lab access, course eligibility, reasons)
-# -----------------------------------------------------------------------------
+
 
 
 def can_use_lab(user_name, facts):
-    """
-    OWNER Laiba. Return True if ("UsesLab", user_name, "Lab1") is in facts, otherwise False.
-    user_name is the name returned by find_user; facts come from get_derived_facts.
-    """
-    raise NotImplementedError("Laiba: can_use_lab is not written yet")
+    """Return whether the facts prove access to Lab1."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return False
+    if not isinstance(facts, (set, list, tuple)):
+        return False
 
-
+    return ("UsesLab", user_name, "Lab1") in facts
 def can_take_course(user_name, course, facts):
-    """
-    OWNER Laiba. Return True if ("Eligible", user_name, course) is in facts, or the user teaches
-    the course (("Instructor", user_name, course) is in facts). Otherwise False.
-    """
-    raise NotImplementedError("Laiba: can_take_course is not written yet")
-
+    """Return whether the user is eligible for or teaches the course."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return False
+    if not isinstance(course, str) or not course.strip():
+        return False
+    if not isinstance(facts, (set, list, tuple)):
+        return False
+    eligible = ("Eligible", user_name, course) in facts
+    instructor = ("Instructor", user_name, course) in facts
+    return eligible or instructor
 
 def explain_rejection(user_name, user_role, request_type, course):
-    """
-    OWNER Laiba. Return a clear English sentence that says why the request is rejected, for example
-    "Sara has not completed Programming_Fundamentals, which AI needs (rule R3)." Never crash on unknown input.
-    """
-    raise NotImplementedError("Laiba: explain_rejection is not written yet")
-
+    """Return a clear rejection explanation without assuming missing facts."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return "A valid user name is required."
+    if not isinstance(user_role, str) or user_role not in ROLE_NAMES:
+        return "The selected user role is not supported."
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if not isinstance(request_type, str) or request_type not in supported:
+        return "The selected request type is not supported."
+    name = user_name.strip()
+    if request_type == "Eligibility_Check":
+        if not isinstance(course, str) or not course.strip():
+            return "A valid course name is required."
+        return (
+            "Course permission for " + name + " in " + course.strip()
+            + " could not be proved from eligibility or instructor facts."
+        )
+    return (
+        "Lab1 access for " + name
+        + " could not be proved from the knowledge base."
+    )
 
 def check_goal(request, user_name, facts, how_made):
-    """
-    OWNER Laiba. Decide the request by its type (table in docs/LOGIC_MODULE_SPLIT.md).
-    Returns {"allowed": bool, "reason": str, "proof": list of text lines}.
-    Use kb.explain_fact(fact, how_made) for the proof of an allowed request.
-    """
-    raise NotImplementedError("Laiba: check_goal is not written yet")
+    """Decide the requested permission and return its supporting proof."""
+    if not isinstance(request, dict):
+        return {
+            "allowed": False,
+            "reason": "Request must be a dictionary.",
+            "proof": [],
+        }
+    if not isinstance(user_name, str) or not user_name.strip():
+        return {
+            "allowed": False,
+            "reason": "A valid user name is required.",
+            "proof": [],
+        }
+    if not isinstance(facts, (set, list, tuple)) or not isinstance(how_made, dict):
+        return {
+            "allowed": False,
+            "reason": "Invalid knowledge base data.",
+            "proof": [],
+        }
+    request_type = request.get("request_type")
+    user_role = request.get("user_role")
+    course = request.get("course")
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if not isinstance(request_type, str) or request_type not in supported:
+        return {
+            "allowed": False,
+            "reason": "The selected request type is not supported.",
+            "proof": [],
+        }
+    if request_type == "Eligibility_Check":
+        allowed = can_take_course(user_name, course, facts)
+        fact = None
+        if allowed:
+            fact = ("Eligible", user_name, course)
+            if fact not in facts:
+                fact = ("Instructor", user_name, course)
+        reason = "Course permission granted."
+    else:
+        allowed = can_use_lab(user_name, facts)
+        fact = ("UsesLab", user_name, "Lab1")
+        reason = "Lab access granted."
+    if not allowed:
+        return {
+            "allowed": False,
+            "reason": explain_rejection(
+                user_name, user_role, request_type, course
+            ),
+            "proof": ["The required permission could not be proved from the available facts."],
+        }
+    return {
+        "allowed": True,
+        "reason": reason,
+        "proof": kb.explain_fact(fact, how_made),
+    }
