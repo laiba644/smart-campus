@@ -166,9 +166,62 @@ def explain_rejection(user_name, user_role, request_type, course):
     )
 
 def check_goal(request, user_name, facts, how_made):
-    """
-    OWNER Laiba. Decide the request by its type (table in docs/LOGIC_MODULE_SPLIT.md).
-    Returns {"allowed": bool, "reason": str, "proof": list of text lines}.
-    Use kb.explain_fact(fact, how_made) for the proof of an allowed request.
-    """
-    raise NotImplementedError("Laiba: check_goal is not written yet")
+    """Decide the requested permission and return its supporting proof."""
+    if not isinstance(request, dict):
+        return {
+            "allowed": False,
+            "reason": "Request must be a dictionary.",
+            "proof": [],
+        }
+    if not isinstance(user_name, str) or not user_name.strip():
+        return {
+            "allowed": False,
+            "reason": "A valid user name is required.",
+            "proof": [],
+        }
+    if not isinstance(facts, (set, list, tuple)) or not isinstance(how_made, dict):
+        return {
+            "allowed": False,
+            "reason": "Invalid knowledge base data.",
+            "proof": [],
+        }
+    request_type = request.get("request_type")
+    user_role = request.get("user_role")
+    course = request.get("course")
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if not isinstance(request_type, str) or request_type not in supported:
+        return {
+            "allowed": False,
+            "reason": "The selected request type is not supported.",
+            "proof": [],
+        }
+    if request_type == "Eligibility_Check":
+        allowed = can_take_course(user_name, course, facts)
+        fact = None
+        if allowed:
+            fact = ("Eligible", user_name, course)
+            if fact not in facts:
+                fact = ("Instructor", user_name, course)
+        reason = "Course permission granted."
+    else:
+        allowed = can_use_lab(user_name, facts)
+        fact = ("UsesLab", user_name, "Lab1")
+        reason = "Lab access granted."
+    if not allowed:
+        return {
+            "allowed": False,
+            "reason": explain_rejection(
+                user_name, user_role, request_type, course
+            ),
+            "proof": ["The required permission could not be proved from the available facts."],
+        }
+    return {
+        "allowed": True,
+        "reason": reason,
+        "proof": kb.explain_fact(fact, how_made),
+    }
