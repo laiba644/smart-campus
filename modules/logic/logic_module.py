@@ -139,11 +139,31 @@ def can_take_course(user_name, course, facts):
     return eligible or instructor
 
 def explain_rejection(user_name, user_role, request_type, course):
-    """
-    OWNER Laiba. Return a clear English sentence that says why the request is rejected, for example
-    "Sara has not completed Programming_Fundamentals, which AI needs (rule R3)." Never crash on unknown input.
-    """
-    raise NotImplementedError("Laiba: explain_rejection is not written yet")
+    """Return a clear rejection explanation without assuming missing facts."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return "A valid user name is required."
+    if not isinstance(user_role, str) or user_role not in ROLE_NAMES:
+        return "The selected user role is not supported."
+    supported = (
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request",
+    )
+    if not isinstance(request_type, str) or request_type not in supported:
+        return "The selected request type is not supported."
+    name = user_name.strip()
+    if request_type == "Eligibility_Check":
+        if not isinstance(course, str) or not course.strip():
+            return "A valid course name is required."
+        return (
+            "Course permission for " + name + " in " + course.strip()
+            + " could not be proved from eligibility or instructor facts."
+        )
+    return (
+        "Lab1 access for " + name
+        + " could not be proved from the knowledge base."
+    )
 
 def check_goal(request, user_name, facts, how_made):
     """
