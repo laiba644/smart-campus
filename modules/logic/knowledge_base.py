@@ -25,14 +25,17 @@ def get_starting_facts():
         # Instructors (rule R1 Teaches ko Instructor bana deta hai)
         ("Teaches", "Dr_Khan", "AI"),
         ("Teaches", "Dr_Zain", "Databases"),
+        # Staff: Noor campus staff hai, uska lab access rule R6 se aata hai
+        ("Staff", "Noor"),
     }
 
 
 def get_rules():
     """
     Return the rules as a list of (name, premises, conclusion).
-    Roman Urdu: R1 se R4 PDF ke FOL diagram ki rules hain. R5 diagram mein nahi hai: sirf is liye
-    ke form mein Databases course bhi hai. "?x", "?s", "?c" variables hain.
+    Roman Urdu: R1 se R4 PDF ke FOL diagram ki rules hain. R5 aur R6 diagram mein nahi hain: R5 is liye
+    ke form mein Databases course bhi hai, R6 is liye ke campus staff ko bhi lab access chahiye.
+    "?x", "?s", "?c" variables hain.
     """
     return [
         # R1: Teaches(x, c) => Instructor(x, c)
@@ -47,6 +50,8 @@ def get_rules():
         # R5 (extra, not in the diagram): same prerequisite for the Databases course
         ("R5", [("Student", "?s"), ("Completed", "?s", "Programming_Fundamentals")],
          ("Eligible", "?s", "Databases")),
+        # R6 (extra, not in the diagram): Staff(x) => UsesLab(x, Lab1)
+        ("R6", [("Staff", "?x")], ("UsesLab", "?x", "Lab1")),
     ]
 
 

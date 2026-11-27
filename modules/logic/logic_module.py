@@ -1,4 +1,18 @@
 from modules import validate_text_fields
+from modules.logic import knowledge_base as kb
+
+# =============================================================================
+# This file is written by two people. Edit only your own functions, so the two
+# branches can be merged without conflicts. Contracts: docs/LOGIC_MODULE_SPLIT.md
+#   Laiba  : check_request, is_eligible, can_use_lab, can_take_course,
+#            explain_rejection, check_goal
+#   Maryam : get_derived_facts, find_user, user_has_role, check_user
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# LAIBA: the two public functions (contracts unchanged)
+# -----------------------------------------------------------------------------
 
 
 def check_request(request):
@@ -23,3 +37,105 @@ def is_eligible(user_name, course):
     if result["status"] == "error":
         return result
     return True
+
+
+# -----------------------------------------------------------------------------
+# MARYAM: who is the user?  (the user exists and has the stated role)
+# -----------------------------------------------------------------------------
+
+
+def get_derived_facts():
+    """
+    Run forward chaining on the starting facts and rules. Returns (all_facts, how_made).
+    Roman Urdu: Har request ke liye taaza facts banata hai, taake koi purani request ka asar na rahe.
+    """
+    return kb.forward_chaining(kb.get_starting_facts(), kb.get_rules())
+
+
+ROLE_NAMES = ("Student", "Instructor", "Staff")
+
+
+def find_user(user_name, facts):
+    """
+    Return the user's name exactly as written in the knowledge base, or None if there is no such user.
+    Capital/small letters are ignored and a space counts as "_" ("dr khan" finds "Dr_Khan").
+    Pass the facts from get_derived_facts, so instructors (derived by rule R1) are found too.
+    Roman Urdu: Form mein "dr khan" likha ho to bhi KB wala naam "Dr_Khan" milta hai.
+    """
+    if not isinstance(user_name, str) or not user_name.strip() or not isinstance(facts, (set, list, tuple)):
+        return None
+    wanted = user_name.strip().replace(" ", "_").lower()
+    found = {fact[1] for fact in facts
+             if isinstance(fact, tuple) and len(fact) >= 2 and fact[0] in ROLE_NAMES and fact[1].lower() == wanted}
+    return min(found) if found else None
+
+
+def user_has_role(user_name, user_role, facts):
+    """
+    Return True if the facts say that this user has this role (Student, Instructor or Staff).
+    Use the name returned by find_user. An instructor is a user with a derived ("Instructor", name, course) fact.
+    Roman Urdu: Role ka saboot facts mein dhoondta hai; Instructor ka saboot rule R1 se bana fact hai.
+    """
+    if user_role not in ROLE_NAMES or not isinstance(facts, (set, list, tuple)):
+        return False
+    return any(isinstance(fact, tuple) and len(fact) >= 2 and fact[0] == user_role and fact[1] == user_name
+               for fact in facts)
+
+
+def check_user(user_name, user_role, facts):
+    """
+    Check that the user exists and has the stated role.
+    Returns (canonical_name, None) when all is fine, or (None, rejection) where rejection is
+    {"allowed": False, "reason": ..., "proof": [...]} and can be returned by check_request as it is.
+    Roman Urdu: Pehle dekhta hai user maujood hai, phir role sahi hai ya nahi. Galat ho to wajah ke saath reject.
+    """
+    name = find_user(user_name, facts)
+    if name is None:
+        return None, {"allowed": False, "reason": str(user_name) + " is not in the campus records.",
+                      "proof": ["No Student, Instructor or Staff fact exists for " + str(user_name) + "."]}
+    if not user_has_role(name, user_role, facts):
+        roles = [role for role in ROLE_NAMES if user_has_role(name, role, facts)]
+        proof = sorted(kb.fact_to_text(fact) + " is in the knowledge base" for fact in facts
+                       if isinstance(fact, tuple) and len(fact) >= 2 and fact[0] in roles and fact[1] == name)
+        return None, {"allowed": False,
+                      "reason": name + " is registered as " + " and ".join(roles) + ", not as " + str(user_role) + ".",
+                      "proof": proof}
+    return name, None
+
+
+# -----------------------------------------------------------------------------
+# LAIBA: what may the user do?  (lab access, course eligibility, reasons)
+# -----------------------------------------------------------------------------
+
+
+def can_use_lab(user_name, facts):
+    """
+    OWNER Laiba. Return True if ("UsesLab", user_name, "Lab1") is in facts, otherwise False.
+    user_name is the name returned by find_user; facts come from get_derived_facts.
+    """
+    raise NotImplementedError("Laiba: can_use_lab is not written yet")
+
+
+def can_take_course(user_name, course, facts):
+    """
+    OWNER Laiba. Return True if ("Eligible", user_name, course) is in facts, or the user teaches
+    the course (("Instructor", user_name, course) is in facts). Otherwise False.
+    """
+    raise NotImplementedError("Laiba: can_take_course is not written yet")
+
+
+def explain_rejection(user_name, user_role, request_type, course):
+    """
+    OWNER Laiba. Return a clear English sentence that says why the request is rejected, for example
+    "Sara has not completed Programming_Fundamentals, which AI needs (rule R3)." Never crash on unknown input.
+    """
+    raise NotImplementedError("Laiba: explain_rejection is not written yet")
+
+
+def check_goal(request, user_name, facts, how_made):
+    """
+    OWNER Laiba. Decide the request by its type (table in docs/LOGIC_MODULE_SPLIT.md).
+    Returns {"allowed": bool, "reason": str, "proof": list of text lines}.
+    Use kb.explain_fact(fact, how_made) for the proof of an allowed request.
+    """
+    raise NotImplementedError("Laiba: check_goal is not written yet")
