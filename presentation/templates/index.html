@@ -12,125 +12,106 @@
       <h1>SMART CAMPUS</h1>
       <p>AI Decision Support and Automation System</p>
     </div>
-
-    <nav aria-label="Search comparison">
+    <nav class="search-links" aria-label="Search tools">
       <a class="chip lit" href="{{ url_for('pages.comparison_page') }}">
         COMPARE SEARCH
       </a>
+      <a class="chip lit" href="{{ url_for('visualizer_pages.visualizer_page') }}">
+        VISUALIZE SEARCH
+      </a>
     </nav>
-
     <div id="pipeline" class="pipeline"></div>
   </header>
-
   <main class="layout">
     <section class="panel">
       <h2>New Request</h2>
-
       <form id="request-form" autocomplete="off">
         <div class="field" data-field="user_name">
           <label for="user_name">User name</label>
           <input id="user_name" type="text" value="Ali">
         </div>
-
         <div class="field" data-field="user_role">
           <label for="user_role">Role</label>
           <select id="user_role"></select>
         </div>
-
         <div class="field" data-field="request_type">
           <label for="request_type">Request type</label>
           <select id="request_type"></select>
         </div>
-
         <div class="field" data-field="course">
           <label for="course">Course</label>
           <select id="course"></select>
         </div>
-
         <div class="field" data-field="group">
           <label for="group">Group</label>
           <select id="group"></select>
         </div>
-
         <div class="field" data-field="source">
           <label for="source">Source</label>
           <select id="source"></select>
         </div>
-
         <div class="field" data-field="destination">
           <label for="destination">Destination</label>
           <select id="destination"></select>
         </div>
-
         <div class="field" data-field="route_mode">
           <label for="route_mode">Route mode</label>
           <select id="route_mode"></select>
         </div>
-
         <div class="field" data-field="severity">
           <label for="severity">
             Severity <span class="value"></span>
           </label>
           <input id="severity" type="range" min="1" max="5" value="3">
         </div>
-
         <div class="field" data-field="time_sensitivity">
           <label for="time_sensitivity">
             Time sensitivity <span class="value"></span>
           </label>
           <input id="time_sensitivity" type="range" min="1" max="5" value="3">
         </div>
-
         <div class="field" data-field="crowd_level">
           <label for="crowd_level">
             Crowd level <span class="value"></span>
           </label>
           <input id="crowd_level" type="range" min="1" max="5" value="3">
         </div>
-
         <div class="field" data-field="distance">
           <label for="distance">
             Distance <span class="value"></span>
           </label>
           <input id="distance" type="range" min="0" max="15" value="5">
         </div>
-
         <button type="submit" class="run">RUN REQUEST</button>
       </form>
     </section>
-
     <section class="results">
       <div id="banner" class="banner idle">
         <h2 id="banner-headline">READY</h2>
         <p id="banner-summary">Fill the form and press RUN REQUEST.</p>
       </div>
-
       <div class="cards">
         <article id="card-ann" class="card">
           <h3>Priority (ANN)</h3>
           <div class="headline"></div>
           <div class="body"></div>
         </article>
-
         <article id="card-logic" class="card">
           <h3>Authorization (Logic)</h3>
           <div class="headline"></div>
           <div class="body"></div>
         </article>
-
         <article id="card-csp" class="card">
           <h3>Schedule (CSP)</h3>
           <div class="headline"></div>
           <div class="body"></div>
         </article>
-
         <article id="card-search" class="card">
           <h3>Route (Search)</h3>
           <div class="headline"></div>
           <div class="body"></div>
         </article>
       </div>
-
       <div class="map-box">
         <h3>Campus Map</h3>
         <svg
@@ -141,7 +122,6 @@
       </div>
     </section>
   </main>
-
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
