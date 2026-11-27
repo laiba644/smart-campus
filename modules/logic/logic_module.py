@@ -109,11 +109,14 @@ def check_user(user_name, user_role, facts):
 
 
 def can_use_lab(user_name, facts):
-    """
-    OWNER Laiba. Return True if ("UsesLab", user_name, "Lab1") is in facts, otherwise False.
-    user_name is the name returned by find_user; facts come from get_derived_facts.
-    """
-    raise NotImplementedError("Laiba: can_use_lab is not written yet")
+    """Return whether the facts prove access to Lab1."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return False
+
+    if not isinstance(facts, (set, list, tuple)):
+        return False
+
+    return ("UsesLab", user_name, "Lab1") in facts
 
 
 def can_take_course(user_name, course, facts):
