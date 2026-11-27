@@ -120,11 +120,20 @@ def can_use_lab(user_name, facts):
 
 
 def can_take_course(user_name, course, facts):
-    """
-    OWNER Laiba. Return True if ("Eligible", user_name, course) is in facts, or the user teaches
-    the course (("Instructor", user_name, course) is in facts). Otherwise False.
-    """
-    raise NotImplementedError("Laiba: can_take_course is not written yet")
+    """Return whether the user is eligible for or teaches the course."""
+    if not isinstance(user_name, str) or not user_name.strip():
+        return False
+
+    if not isinstance(course, str) or not course.strip():
+        return False
+
+    if not isinstance(facts, (set, list, tuple)):
+        return False
+
+    eligible = ("Eligible", user_name, course) in facts
+    instructor = ("Instructor", user_name, course) in facts
+
+    return eligible or instructor
 
 
 def explain_rejection(user_name, user_role, request_type, course):
