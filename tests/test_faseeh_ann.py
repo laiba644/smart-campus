@@ -93,7 +93,7 @@ class ModelTests(unittest.TestCase):
     def test_real_model_architecture_and_priority_extremes(self):
         """Real inference uses the specified network and distinguishes low from urgent requests."""
         model = mlp_model.get_model()
-        self.assertEqual([weights.shape for weights in model.coefs_], [(7, 4), (4, 3), (3, 4)])
+        self.assertEqual([(len(weights), len(weights[0])) for weights in model.coefs_], [(7, 4), (4, 3), (3, 4)])
         for value, expected in ((1, "Low"), (5, "Urgent")):
             result = predict_priority({**REQUEST, "severity": value, "time_sensitivity": value})
             self.assertEqual(result["priority"], expected)
