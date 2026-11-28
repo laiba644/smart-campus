@@ -1,6 +1,5 @@
 from modules.search.campus_graph import campus_graph, locations, roads
-from modules.search.depth_visualizer import visualize_dfs
-from modules.search.search_visualizer import visualize_bfs
+from modules.search.search_visualizer import visualize_bfs, visualize_dfs
 VISUALIZERS = {
     "BFS": visualize_bfs,
     "DFS": visualize_dfs,
@@ -31,6 +30,7 @@ def process_visualization(raw_request):
         **result,
         "source": source,
         "destination": destination,
+        "cost_unit": "edges",
         "map": {
             "locations": locations,
             "roads": roads,
