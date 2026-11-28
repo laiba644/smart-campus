@@ -1,10 +1,31 @@
 from collections import Counter
 
-from sklearn.metrics import accuracy_score, confusion_matrix
-
 from modules.ann.ann_features import priority_names
 from modules.ann.mlp_model import split_dataset, train_mlp
 from modules.ann.perceptron import Perceptron
+
+
+def accuracy_score(actual, predicted):
+    """Calculate the fraction of matching labels using plain Python."""
+    if not actual or len(actual) != len(predicted):
+        raise ValueError("Metrics require matching nonempty label sequences.")
+    correct = sum(expected == received for expected, received in zip(actual, predicted))
+    return correct / len(actual)
+
+
+def confusion_matrix(actual, predicted, labels):
+    """Count actual-label rows and predicted-label columns in an explicit class order."""
+    if not actual or len(actual) != len(predicted):
+        raise ValueError("Metrics require matching nonempty label sequences.")
+    positions = {label: index for index, label in enumerate(labels)}
+    if len(positions) != len(labels):
+        raise ValueError("Class names must be unique.")
+    matrix = [[0 for _ in labels] for _ in labels]
+    for expected, received in zip(actual, predicted):
+        if expected not in positions or received not in positions:
+            raise ValueError("Metrics received an unknown class.")
+        matrix[positions[expected]][positions[received]] += 1
+    return matrix
 
 
 def evaluate_models():
@@ -31,7 +52,7 @@ def evaluate_models():
         "perceptron_epochs": perceptron.epochs_run,
         "mlp_accuracy": accuracy_score(dataset["test_labels"], predictions),
         "class_order": priority_names,
-        "confusion_matrix": confusion_matrix(dataset["test_labels"], predictions, labels=priority_names).tolist(),
+        "confusion_matrix": confusion_matrix(dataset["test_labels"], predictions, labels=priority_names),
     }
 
 
