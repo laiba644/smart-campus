@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Search Visualizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='visualizer.css') }}">
+</head>
+<body>
+  <header class="visual-header">
+    <div>
+      <p class="eyebrow">SMART CAMPUS</p>
+      <h1>Search Visualizer</h1>
+      <p>Watch nine search algorithms explore the campus step by step</p>
+    </div>
+    <a href="/">Back to campus</a>
+  </header>
+  <main class="visual-layout">
+    <section class="visual-panel">
+      <h2>Choose your route</h2>
+      <form id="visual-form">
+        <label for="visual-source">Source</label>
+        <select id="visual-source" disabled required></select>
+        <label for="visual-destination">Destination</label>
+        <select id="visual-destination" disabled required></select>
+        <label for="visual-algorithm">Algorithm</label>
+        <select id="visual-algorithm" disabled>
+          <option value="BFS">BFS — Breadth-First Search</option>
+          <option value="DFS">DFS — Depth-First Search</option>
+          <option value="DLS">DLS — Depth-Limited Search</option>
+          <option value="IDS">IDS — Iterative Deepening Search</option>
+          <option value="UCS">UCS — Uniform Cost Search</option>
+          <option value="Bidirectional BFS">Bidirectional BFS</option>
+          <option value="Greedy Best-First">Greedy Best-First Search</option>
+          <option value="A*">A* Search</option>
+          <option value="RBFS">RBFS — Recursive Best-First Search</option>
+        </select>
+        <div id="depth-field" hidden>
+          <label for="visual-depth">DLS depth limit</label>
+          <input id="visual-depth" type="number" min="0" step="1" value="3" disabled>
+        </div>
+        <div class="algorithm-label">
+          <span>HOW IT WORKS</span>
+          <p id="algorithm-description"></p>
+        </div>
+        <button id="visual-run" type="submit" class="primary-button" disabled>
+          START SEARCH
+        </button>
+      </form>
+      <div class="playback-controls">
+        <button id="visual-play" type="button" disabled>Play</button>
+        <button id="visual-next" type="button" disabled>Next Step</button>
+        <button id="visual-reset" type="button" disabled>Reset</button>
+      </div>
+      <label for="visual-speed">
+        Playback speed <output id="speed-label">2x</output>
+      </label>
+      <input id="visual-speed" type="range" min="1" max="5" step="1" value="2">
+      <p class="hint">1x is slowest and 5x is fastest</p>
+      <p id="visual-message" role="status" aria-live="polite">
+        Loading campus map...
+      </p>
+    </section>
+    <section class="visual-results">
+      <div class="visual-panel map-panel">
+        <div class="map-heading">
+          <h2>Campus network</h2>
+          <span id="map-count"></span>
+        </div>
+        <div class="map-scroll">
+          <svg id="visual-map" viewBox="0 0 1100 520"
+            role="img" aria-label="Campus search visualization"></svg>
+        </div>
+        <div class="map-legend">
+          <span><i class="source-dot"></i>Source ring</span>
+          <span><i class="goal-dot"></i>Destination ring</span>
+          <span><i class="current-dot"></i>Current</span>
+          <span><i class="waiting-dot"></i>Waiting</span>
+          <span><i class="visited-dot"></i>Processed</span>
+          <span><i class="goal-dot"></i>Final route</span>
+        </div>
+        <p class="hint">
+          Road labels show weights — results specify edges or total road cost
+        </p>
+      </div>
+      <div class="visual-panel">
+        <div class="map-heading">
+          <h2>Search activity</h2>
+          <span id="step-count">No search loaded</span>
+        </div>
+        <progress id="step-progress" value="0" max="1"></progress>
+        <div class="activity-grid">
+          <div class="activity-card">
+            <h3>Current location</h3>
+            <p id="current-location">-</p>
+          </div>
+          <div class="activity-card">
+            <h3>Processed visits</h3>
+            <p id="processed-count">0</p>
+          </div>
+          <div class="activity-card">
+            <h3>Route cost</h3>
+            <p id="route-cost">Not available yet</p>
+          </div>
+        </div>
+        <h3 id="frontier-title">Waiting nodes</h3>
+        <div id="frontier-items" class="node-list"></div>
+        <h3>Processed order</h3>
+        <div id="processed-items" class="node-list"></div>
+        <h3 id="path-title">Current branch</h3>
+        <p id="current-path" class="path-text">-</p>
+        <p class="hint">
+          This animation replays recorded search events
+          Repeated visits are included in the processed count
+        </p>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='visualizer.js') }}"></script>
+</body>
+</html>

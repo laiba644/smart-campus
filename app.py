@@ -1,17 +1,21 @@
 from flask import Flask
 
 from presentation.routes import pages
+from presentation.visualizer_routes import visualizer_pages
 
 
 def create_app():
-    """Creates the Flask app and connects the page routes."""
+    """Create the Flask app and register its page blueprints."""
     app = Flask(
         __name__,
         template_folder="presentation/templates",
         static_folder="presentation/static",
     )
+
     app.json.sort_keys = False
     app.register_blueprint(pages)
+    app.register_blueprint(visualizer_pages)
+
     return app
 
 

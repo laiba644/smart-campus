@@ -57,7 +57,7 @@ def describe_step(step, result):
 
 
 def build_response(request, results, errors):
-    """Joins everything into one final answer for the user."""
+    """Build the final status, summary, results, and executed stages."""
     if errors and not request:
         return {
             "status": "invalid",
@@ -69,7 +69,8 @@ def build_response(request, results, errors):
     status = "failed" if errors else get_status(results)
     sentences = [describe_step(step, result) for step, result in results.items()]
     sentences.extend(errors)
-    sentences.append("Campus demo: no booking is saved.")
+    if results.get("csp", {}).get("status") == "ok":
+        sentences.append("Schedule calculated — not saved.")
     return {
         "status": status,
         "headline": headlines[status],
