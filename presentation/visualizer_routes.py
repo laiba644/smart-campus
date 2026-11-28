@@ -1,9 +1,15 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, render_template, request
 
 from services.search_visualizer_service import process_visualization
 
 
 visualizer_pages = Blueprint("visualizer_pages", __name__)
+
+
+@visualizer_pages.route("/visualizer")
+def visualizer_page():
+    """Show the campus search visualization page."""
+    return render_template("visualizer.html")
 
 
 @visualizer_pages.route("/api/visualize", methods=["POST"])

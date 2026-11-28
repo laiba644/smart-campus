@@ -294,3 +294,20 @@ input[type="range"] { width: 100%; accent-color: var(--cyan); }
 #comparison-message {
   overflow-wrap: anywhere;
 }
+.top nav.search-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+  transform: none;
+}
+.search-links a {
+  display: inline-block;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .top nav.search-links {
+    margin-left: 0;
+  }
+}
