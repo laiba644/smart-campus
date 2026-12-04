@@ -14,7 +14,8 @@ def describe_priority(result):
 
 def describe_logic(result):
     """Writes one sentence about the logic result."""
-    return result["reason"] + "."
+    reason = result["reason"]
+    return reason if reason.endswith(".") else reason + "."
 
 
 def describe_schedule(result):
