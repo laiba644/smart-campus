@@ -22,6 +22,8 @@ Built with Python and Flask, with a plain HTML, CSS and JavaScript interface
 - [Repository structure](#repository-structure)
 - [Setup and launch](#setup-and-launch)
 - [Try it yourself](#try-it-yourself)
+- [Terminal (CMD) version](#terminal-cmd-version)
+- [AIMA cross-check testing](#aima-cross-check-testing)
 - [Testing and evaluation](#testing-and-evaluation)
 - [Shared contracts](#shared-contracts)
 - [Team contributions](#team-contributions)
@@ -253,7 +255,7 @@ Preprocessing therefore provides an internal unknown eligibility marker of `-1` 
 
 The MLP forward pass and backpropagation are implemented manually
 
-The current dependency file contains Flask and does not require scikit-learn
+The ANN does not require scikit-learn; the extra packages in the dependency file are used only by AIMA cross-checking
 
 ### Evaluation
 
@@ -275,6 +277,8 @@ Evaluation measures performance on that synthetic task and does not establish re
 ```text
 smart-campus/
 ├── app.py
+├── cli.py
+├── aima/                  (AIMA-Python reference code for cross-checking)
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
@@ -319,7 +323,9 @@ smart-campus/
 │   ├── router.py
 │   ├── final_response.py
 │   ├── search_comparison_service.py
-│   └── search_visualizer_service.py
+│   ├── search_visualizer_service.py
+│   ├── aima_bridge.py
+│   └── aima_verification.py
 ├── presentation/
 │   ├── __init__.py
 │   ├── routes.py
@@ -341,7 +347,8 @@ smart-campus/
     ├── test_maryam_logic_csp.py
     ├── test_maryam_logic_module.py
     ├── test_faseeh_ann.py
-    └── test_manual_mlp.py
+    ├── test_manual_mlp.py
+    └── test_aima_crosscheck.py
 ```
 
 ### Important files
@@ -349,6 +356,8 @@ smart-campus/
 | File | Responsibility |
 |---|---|
 | `app.py` | Application creation and blueprint registration |
+| `cli.py` | Terminal (CMD) version with an interactive menu |
+| `services/aima_verification.py` | AIMA cross-check of Search, Logic and CSP |
 | `services/campus_service.py` | Complete request orchestration |
 | `services/preprocessing.py` | Input preparation and validation |
 | `services/router.py` | Request type to pipeline mapping |
@@ -485,6 +494,55 @@ For DLS, start with a depth limit of 3
 
 A limit of 0 cannot reach a different destination and provides a useful cutoff demonstration
 
+## Terminal (CMD) version
+
+The same system also runs fully inside the terminal. It uses exactly the same services and modules as the browser interface, so both give identical results
+
+```bash
+python cli.py                 # interactive menu
+python cli.py --demo          # run the sample requests
+python cli.py --aima          # AIMA cross-check testing
+python cli.py --json "{\"user_name\": \"Ali\", \"user_role\": \"Student\", \"request_type\": \"Eligibility_Check\", \"course\": \"AI\"}"
+python cli.py --no-color      # plain output for copying into the report
+```
+
+| Menu option | Terminal equivalent of |
+|---|---|
+| 1. New campus request | Main request form |
+| 2. Run demo requests | Try it yourself examples |
+| 3. Compare all 9 search algorithms | `/comparison` page |
+| 4. Search step-by-step trace | `/visualizer` page |
+| 5. CSP timetable | Full schedule with constraint verification |
+| 6. Knowledge base | Facts, rules, derived facts and proofs |
+| 7. ANN evaluation | `python -m modules.ann.evaluate` |
+| 8. AIMA cross-check testing | `tests/test_aima_crosscheck.py` |
+
+Wrong menu numbers, out-of-range numbers and unknown names are rejected with a message instead of crashing the program
+
+## AIMA cross-check testing
+
+The Search, Logic and CSP modules are written by hand. To verify them, the same campus problems are also solved with the AIMA-Python textbook code kept in `aima/`, and the answers are compared
+
+| Our module | AIMA reference | What must match |
+|---|---|---|
+| BFS, UCS, A* | `breadth_first_graph_search`, `uniform_cost_search`, `astar_search` on `UndirectedGraph` | Edge count (BFS) and optimal road cost (UCS, A*) for all 169 source/destination pairs |
+| Forward chaining KB | `FolKB` with `fol_fc_ask` and `fol_bc_ask` | The full set of derived facts, and every course and lab permission for every user |
+| CSP scheduler | `CSP` with `AC3` and `backtracking_search` (MRV + forward checking) | AC-3 consistency, our schedule has zero AIMA conflicts, and AIMA's schedule passes our `check_schedule` |
+
+A* uses the project's admissible heuristic on both sides. AIMA's default straight-line `h` overestimates on this map (Science_Block to AI_Lab has road cost 1 but distance 2.24)
+
+A CSP can have several valid timetables, so the check confirms that each solver's schedule is valid under the other's rules rather than requiring the same timetable
+
+ANN is not compared with AIMA, because AIMA's `learning.py` needs the separate aima-data submodule and trains a different network; ANN is verified by its own tests and evaluation
+
+```bash
+pip install -r requirements.txt
+python cli.py --aima
+python -m unittest tests.test_aima_crosscheck -v
+```
+
+The `services/aima_bridge.py` file loads AIMA. If IPython is not installed, it supplies a small placeholder, because AIMA's `agents.py` imports IPython only for notebook drawing
+
 ## Testing and evaluation
 
 ### Run the complete test suite
@@ -502,6 +560,7 @@ python -m unittest tests.test_maryam_logic_module -v
 python -m unittest tests.test_faseeh_ann -v
 python -m unittest tests.test_manual_mlp -v
 python -m unittest tests.test_skeleton -v
+python -m unittest tests.test_aima_crosscheck -v
 ```
 
 ### Evaluate the ANN models

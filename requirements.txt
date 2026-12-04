@@ -1,1 +1,6 @@
 Flask>=3.0,<4.0
+
+# Needed only for AIMA cross-check testing (python cli.py --aima)
+numpy
+sortedcontainers
+networkx
