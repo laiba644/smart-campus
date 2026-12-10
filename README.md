@@ -681,31 +681,6 @@ Existing team branches include:
 | Logic and CSP | `maryam-logic-csp` |
 | ANN | `faseeh-ann` |
 
-Before starting work, check the working tree and fetch the latest changes:
-
-```bash
-git status
-git fetch origin
-```
-
-Commit or safely stash unfinished changes before switching branches or merging
-
-On your feature branch, incorporate the latest shared code:
-
-```bash
-git merge origin/main
-```
-
-After making a complete change:
-
-1. Run the relevant tests
-2. Run the full suite before pushing
-3. Stage only the intended files
-4. Commit with a clear message
-5. Push the branch
-6. Open a pull request into `main`
-
-Coordinate changes to shared services, routes and function contracts with the team
 
 ## Scope and limitations
 
